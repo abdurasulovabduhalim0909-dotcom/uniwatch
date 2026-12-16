@@ -138,7 +138,7 @@ async function answer(question){
  cancelAnswer();stopRecognition();stopSpeech();source.replaceChildren();
  const ui=localUI[lang.value], controller=new AbortController();activeRequest=controller;
  status.textContent=ui.thinking;sub.textContent=ui.thinking;mic.classList.add("thinking");
- const timeout=setTimeout(()=>controller.abort(),25000);
+ const timeout=setTimeout(()=>controller.abort(),60000);
  try{
   const response=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:trimmed}),signal:controller.signal});
   if(!response.ok)throw new Error('HTTP '+response.status);
