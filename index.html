@@ -19,17 +19,32 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 @keyframes ring{from{transform:scale(1);opacity:.8}to{transform:scale(1.9);opacity:0}}
 
 *{box-sizing:border-box} body{display:flex;justify-content:center;align-items:center;overflow:auto;font-family:system-ui,sans-serif;padding:12px;min-height:100%;height:auto} .app{width:min(100%,760px);display:grid;justify-items:center;gap:10px} .ring{width:min(86vw,63vh,580px);min-width:250px;padding:9px} .brand{font-family:Georgia,serif;z-index:2} #sub{position:absolute;bottom:9%;left:13%;right:13%;font-size:clamp(12px,2.3vmin,19px);min-height:0;max-height:29%;overflow:auto;line-height:1.35;overflow-wrap:anywhere;z-index:2;padding:4px 2px;background:rgba(6,9,18,.72);border-radius:12px} .controls{width:min(100%,580px);display:grid;gap:8px} .top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap} .status{color:#f6c197;font-size:13px} button,select,input{font:inherit;color:#f6ecd8;background:#172033;border:1px solid #576079;border-radius:10px;padding:10px} button{cursor:pointer} button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #35e0ff;outline-offset:2px} button:disabled{opacity:.5;cursor:not-allowed} form{display:flex;gap:8px} input{flex:1;min-width:0} #mic{position:relative;opacity:1;transform:none;pointer-events:auto;width:46px;height:46px;flex:0 0 46px;padding:0} #mic:not(.on)::before,#mic:not(.on)::after{animation:none} .hint{font-size:12px;color:#b8bfd0;line-height:1.35;text-align:center;margin:0} #source{font-size:12px;text-align:center;color:#f6c197;min-height:17px} #source a{color:#f6c197} #fallback{position:absolute;top:16%;left:15%;width:70%;height:57%;display:none;overflow:visible} #fallback.active{display:block;animation:float 2.6s ease-in-out infinite} @keyframes float{50%{transform:translateY(-6px)}} .talking #fallback #mouth{transform-box:fill-box;transform-origin:center;animation:mouth .19s alternate infinite} @keyframes mouth{to{transform:scaleY(.55)}} @media (max-height:560px) and (min-width:660px){.app{grid-template-columns:1fr 1fr;align-items:center;width:min(100%,900px)}.ring{width:min(45vw,90vh,480px)} } @media(prefers-reduced-motion:reduce){.ring,#fallback.active,#mic::before,#mic::after{animation:none}}
+
+/* Presentation mode: mascot and microphone only. */
+body{height:100%;min-height:0;padding:0;overflow:hidden;display:grid;place-items:center}
+.app{display:grid;grid-template-columns:1fr;gap:0;width:100%;justify-items:center}
+.ring{width:min(94vw,94dvh,920px);min-width:0;padding:clamp(5px,1.3vmin,13px)}
+#sub,#status,#source,#hint,#hello,#question,#send,.top{display:none!important}
+#mw{bottom:10%;z-index:3;align-items:center}
+#ask{display:flex;justify-content:center;align-items:center;margin:0}
+#mic{width:clamp(52px,11vmin,94px);height:auto;aspect-ratio:1;flex:none}
+#mic.thinking{background:linear-gradient(145deg,#c5a6ff,#7550be);animation:micPulse 1.2s ease-in-out infinite}
+#mic.speaking{background:linear-gradient(145deg,#f9cf7c,#c67d2a)}
+#mic.problem{background:linear-gradient(145deg,#f78181,#9d3333)}
+@keyframes micPulse{50%{box-shadow:0 0 25px #ae8bff90}}
+@media(prefers-reduced-motion:reduce){#mic.thinking{animation:none}}
+
 </style></head><body><div class="app"><div class="ring"><div class="screen" id="scr">
 <canvas id="cv" aria-hidden="true"></canvas>
 <svg id="fallback" viewBox="0 0 300 240" aria-hidden="true"><defs><radialGradient id="orange"><stop stop-color="#ffbb73"/><stop offset="1" stop-color="#e67a29"/></radialGradient></defs><path d="M80 116 32 88 M220 116 268 88" stroke="#f08a3c" stroke-width="10" stroke-linecap="round"/><circle cx="32" cy="88" r="13" fill="#fff5e5"/><circle cx="268" cy="88" r="13" fill="#fff5e5"/><circle cx="150" cy="114" r="82" fill="url(#orange)" stroke="#b3531b" stroke-width="7"/><g stroke="#8b431b" stroke-width="5" stroke-linecap="round"><path d="M150 42v12 M150 174v12 M78 114h12 M210 114h12 M99 63l8 8 M193 157l8 8 M99 165l8-8 M193 71l8-8"/></g><ellipse cx="122" cy="100" rx="17" ry="23" fill="white" stroke="#713411" stroke-width="3"/><ellipse cx="178" cy="100" rx="17" ry="23" fill="white" stroke="#713411" stroke-width="3"/><ellipse cx="125" cy="102" rx="8" ry="12" fill="#351708"/><ellipse cx="175" cy="102" rx="8" ry="12" fill="#351708"/><path id="mouth" d="M119 139 Q150 145 181 139 Q150 182 119 139Z" fill="#fff5e5" stroke="#713411" stroke-width="4"/></svg>
-<div class="brand">TASHTECH UNIVERSITY</div><div id="sub" role="status" aria-live="polite"></div></div></div>
+<div class="brand">TASHTECH UNIVERSITY</div><div id="sub" role="status" aria-live="polite"></div><div id="mw"><form id="ask"><button id="mic" type="button" aria-label="Microphone" title="Tap to meet Tashi, then tap to speak"><svg viewBox="0 0 24 24" width="50%" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><input id="question" maxlength="300" aria-label="Question" autocomplete="off"><button id="send" type="submit">Ask</button></form></div></div></div>
 <div class="controls"><div class="top"><span id="status" class="status" role="status"></span><input type="hidden" id="lang" value="en-US"><button id="hello" type="button">🔊 Hello</button></div>
-<form id="ask"><button id="mic" type="button" aria-label="Microphone"><svg viewBox="0 0 24 24" width="50%" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><input id="question" maxlength="300" aria-label="Question" autocomplete="off"><button id="send" type="submit">Ask</button></form><div id="source"></div><p id="hint" class="hint"></p></div></div><script>
+<div id="source"></div><p id="hint" class="hint"></p></div></div><script>
 const $ui=id=>document.getElementById(id);
 let speaking=false,listening=false;
 const sub=$ui('sub'),mic=$ui('mic'),lang=$ui('lang'),q=$ui('question'),status=$ui('status'),source=$ui('source');
 const text={
-'en-US':{hello:'Hey there! I’m Tashi, your TashTech University assistant. Great to see you! How can I help you today?',idle:'Ready · Tashi',listen:'Listening…',ask:'Ask',placeholder:'Ask about TashTech…',hint:'Microphone requires permission and a supported browser. Ask about TashTech or just say hello.',unknown:'I can only answer verified questions about TashTech University. I do not have confirmed information for this question. Please contact the university.',error:'Microphone unavailable. Please type your question.',voice:'Hello'},
+'en-US':{hello:'Hey there! I’m Tashi, your TashTech University assistant. Great to see you! How can I help you today?',idle:'Ready · Tashi',listen:'Listening…',ask:'Ask',placeholder:'Ask about TashTech…',hint:'Microphone requires permission and a supported browser. Ask about TashTech or just say hello.',unknown:'I can only answer verified questions about TashTech University. I do not have confirmed information for this question. Please contact the university.',error:'Microphone unavailable. Please check your microphone permissions and try again.',voice:'Hello'},
 'uz-UZ':{hello:'Salom! Men Tashi, TashTech universitetining virtual yordamchisiman. Universitet haqida savol bering.',idle:'Tayyor · Tashi',listen:'Tinglayapman…',ask:'So‘rash',placeholder:'TashTech haqida so‘rang…',hint:'Mikrofon uchun ruxsat va mos brauzer kerak. TashTech haqida so‘rang yoki salomlashing.',unknown:'Men faqat TashTech universiteti haqida tasdiqlangan ma’lumot bera olaman. Bu savol bo‘yicha aniq ma’lumotim yo‘q. Universitetga murojaat qiling.',error:'Mikrofon ishlamadi. Savolni yozib yuboring.',voice:'Salom'},
 'ru-RU':{hello:'Здравствуйте! Я Таши, виртуальный помощник университета TashTech. Задайте вопрос об университете.',idle:'Готов · Tashi',listen:'Слушаю…',ask:'Спросить',placeholder:'Спросите о TashTech…',hint:'Для микрофона нужны разрешение и совместимый браузер. Спросите о TashTech или просто поздоровайтесь.',unknown:'Я отвечаю только на подтверждённые вопросы о TashTech. У меня нет проверенной информации по этому вопросу. Обратитесь в университет.',error:'Микрофон недоступен. Введите вопрос.',voice:'Привет'}};
 const facts=[
@@ -45,9 +60,13 @@ const localUI={
  'ru-RU':{thinking:'Думаю…',offline:'AI недоступен · Резервный режим',unavailable:'Ой! Не могу связаться с AI. Попробуйте ещё раз.',greet:'Привет! У меня отличное настроение! А у вас? Добро пожаловать в TashTech!'}
 };
 let activeRequest=null;
-function cancelAnswer(){if(activeRequest){activeRequest.abort();activeRequest=null;}}
+let greeted=false;
+let problemTimer;
+function micProblem(){clearTimeout(problemTimer);mic.classList.add("problem");problemTimer=setTimeout(()=>mic.classList.remove("problem"),2200);}
+function clearMicProblem(){clearTimeout(problemTimer);mic.classList.remove("problem");}
+function cancelAnswer(){if(activeRequest){activeRequest.abort();activeRequest=null;mic.classList.remove("thinking");}}
 let recognition=null, utterance=null, speechId=0, speechTimer=null, recognitionTimer=null;
-function setSpeaking(value){speaking=value;$ui('scr').classList.toggle('talking',value)}
+function setSpeaking(value){speaking=value;$ui('scr').classList.toggle('talking',value);mic.classList.toggle("speaking",value)}
 function stopSpeech(){speechId++;clearTimeout(speechTimer);if('speechSynthesis' in window)window.speechSynthesis.cancel();utterance=null;setSpeaking(false)}
 function preferredVoice(synth){
  const voices=synth.getVoices().filter(v=>/^en(?:-|_)/i.test(v.lang));
@@ -118,22 +137,22 @@ async function answer(question){
  const trimmed=question.trim();if(!trimmed)return;
  cancelAnswer();stopRecognition();stopSpeech();source.replaceChildren();
  const ui=localUI[lang.value], controller=new AbortController();activeRequest=controller;
- status.textContent=ui.thinking;sub.textContent=ui.thinking;
+ status.textContent=ui.thinking;sub.textContent=ui.thinking;mic.classList.add("thinking");
  const timeout=setTimeout(()=>controller.abort(),25000);
  try{
   const response=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:trimmed}),signal:controller.signal});
   if(!response.ok)throw new Error('HTTP '+response.status);
   const data=await response.json();if(typeof data.answer!=='string'||!data.answer.trim())throw new Error('Empty answer');
   if(activeRequest!==controller)return;
-  activeRequest=null;status.textContent=words().idle;say(data.answer.trim());
+  activeRequest=null;mic.classList.remove("thinking");status.textContent=words().idle;say(data.answer.trim());
  }catch(error){
   if(activeRequest!==controller)return;
-  activeRequest=null;status.textContent=ui.offline;fallbackAnswer(trimmed);
+  activeRequest=null;mic.classList.remove("thinking");status.textContent=ui.offline;fallbackAnswer(trimmed);
  }finally{clearTimeout(timeout);}
 }
 $ui('ask').addEventListener('submit',e=>{e.preventDefault();answer(q.value)});
 lang.addEventListener('change',refresh);$ui('hello').addEventListener('click',()=>{cancelAnswer();stopRecognition();source.replaceChildren();say(words().hello)});
-mic.addEventListener('click',()=>{if(recognition){stopRecognition();return}cancelAnswer();stopSpeech();source.replaceChildren();const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){sub.textContent=words().error;return}const r=new SR();recognition=r;r.lang=lang.value;r.continuous=false;r.interimResults=false;r.maxAlternatives=1;r.onstart=()=>{if(recognition===r){setListening(true);sub.textContent=words().listen}};r.onresult=e=>{if(recognition!==r)return;q.value=e.results[0][0].transcript;answer(q.value)};r.onerror=()=>{if(recognition===r){stopRecognition();sub.textContent=words().error}};r.onend=()=>{if(recognition===r){stopRecognition();sub.textContent=words().error}};try{r.start();recognitionTimer=setTimeout(()=>{if(recognition===r){stopRecognition();sub.textContent=words().error}},15000)}catch{stopRecognition();sub.textContent=words().error}});
+mic.addEventListener('click',()=>{if(recognition){stopRecognition();return}clearMicProblem();cancelAnswer();stopSpeech();source.replaceChildren();if(!greeted){greeted=true;say("Hey there! I’m Tashi, your TashTech University assistant. Great to see you! Tap the microphone again and ask me anything about TashTech.");return}const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){sub.textContent=words().error;micProblem();return}const r=new SR();recognition=r;r.lang=lang.value;r.continuous=false;r.interimResults=false;r.maxAlternatives=1;r.onstart=()=>{if(recognition===r){setListening(true);sub.textContent=words().listen}};r.onresult=e=>{if(recognition!==r)return;answer(e.results[0][0].transcript)};r.onerror=()=>{if(recognition===r){stopRecognition();sub.textContent=words().error}};r.onend=()=>{if(recognition===r){stopRecognition();sub.textContent=words().error}};try{r.start();recognitionTimer=setTimeout(()=>{if(recognition===r){stopRecognition();sub.textContent=words().error}},15000)}catch{stopRecognition();sub.textContent=words().error}});
 refresh();
 </script><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script><script>document.addEventListener("DOMContentLoaded",()=>{try{const T=THREE,$=id=>document.getElementById(id),box=$('scr');
 const R=new T.WebGLRenderer({canvas:$('cv'),antialias:true,alpha:true});
