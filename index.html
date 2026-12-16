@@ -29,7 +29,7 @@ const $ui=id=>document.getElementById(id);
 let speaking=false,listening=false;
 const sub=$ui('sub'),mic=$ui('mic'),lang=$ui('lang'),q=$ui('question'),status=$ui('status'),source=$ui('source');
 const text={
-'en-US':{hello:'Hello! I’m Tashi, the digital assistant of TashTech University. Ask me about the university.',idle:'Ready · Tashi',listen:'Listening…',ask:'Ask',placeholder:'Ask about TashTech…',hint:'Microphone requires permission and a supported browser. Ask about TashTech or just say hello.',unknown:'I can only answer verified questions about TashTech University. I do not have confirmed information for this question. Please contact the university.',error:'Microphone unavailable. Please type your question.',voice:'Hello'},
+'en-US':{hello:'Hey there! I’m Tashi, your TashTech University assistant. Great to see you! How can I help you today?',idle:'Ready · Tashi',listen:'Listening…',ask:'Ask',placeholder:'Ask about TashTech…',hint:'Microphone requires permission and a supported browser. Ask about TashTech or just say hello.',unknown:'I can only answer verified questions about TashTech University. I do not have confirmed information for this question. Please contact the university.',error:'Microphone unavailable. Please type your question.',voice:'Hello'},
 'uz-UZ':{hello:'Salom! Men Tashi, TashTech universitetining virtual yordamchisiman. Universitet haqida savol bering.',idle:'Tayyor · Tashi',listen:'Tinglayapman…',ask:'So‘rash',placeholder:'TashTech haqida so‘rang…',hint:'Mikrofon uchun ruxsat va mos brauzer kerak. TashTech haqida so‘rang yoki salomlashing.',unknown:'Men faqat TashTech universiteti haqida tasdiqlangan ma’lumot bera olaman. Bu savol bo‘yicha aniq ma’lumotim yo‘q. Universitetga murojaat qiling.',error:'Mikrofon ishlamadi. Savolni yozib yuboring.',voice:'Salom'},
 'ru-RU':{hello:'Здравствуйте! Я Таши, виртуальный помощник университета TashTech. Задайте вопрос об университете.',idle:'Готов · Tashi',listen:'Слушаю…',ask:'Спросить',placeholder:'Спросите о TashTech…',hint:'Для микрофона нужны разрешение и совместимый браузер. Спросите о TashTech или просто поздоровайтесь.',unknown:'Я отвечаю только на подтверждённые вопросы о TashTech. У меня нет проверенной информации по этому вопросу. Обратитесь в университет.',error:'Микрофон недоступен. Введите вопрос.',voice:'Привет'}};
 const facts=[
@@ -49,23 +49,65 @@ function cancelAnswer(){if(activeRequest){activeRequest.abort();activeRequest=nu
 let recognition=null, utterance=null, speechId=0, speechTimer=null, recognitionTimer=null;
 function setSpeaking(value){speaking=value;$ui('scr').classList.toggle('talking',value)}
 function stopSpeech(){speechId++;clearTimeout(speechTimer);if('speechSynthesis' in window)window.speechSynthesis.cancel();utterance=null;setSpeaking(false)}
-function say(message){
- stopSpeech();sub.textContent=message;if(!('speechSynthesis' in window))return;
- const id=speechId, synth=window.speechSynthesis, locale=lang.value;
- const voices=synth.getVoices().filter(v=>v.lang.toLowerCase().startsWith(locale.slice(0,2)));
- const voice=voices.find(v=>v.lang.toLowerCase()===locale.toLowerCase()&&/female|zira|jenny|samantha|aria|irina|svetlana|google us english/i.test(v.name))||voices.find(v=>v.lang.toLowerCase()===locale.toLowerCase())||voices[0];
- const parts=(message.match(/[^.!?…]+[.!?…]*|[.!?…]+/g)||[message]).map(x=>x.trim()).filter(Boolean);
- let i=0;
- function next(){if(id!==speechId)return;if(i>=parts.length){clearTimeout(speechTimer);setSpeaking(false);return;}
- const part=parts[i++],u=new SpeechSynthesisUtterance(part);utterance=u;u.lang=locale;if(voice)u.voice=voice;
- const cheerful=/[!?]$/.test(part)||/^(hey|hello|hi|wow|salom|привет|ура)/i.test(part);
- u.pitch=cheerful?1.32:1.12+(i%3)*.065;u.rate=cheerful?1.07:.96+(i%2)*.035;u.volume=1;
- u.onstart=()=>{if(id===speechId)setSpeaking(true)};
- u.onend=()=>{if(id===speechId){setSpeaking(false);setTimeout(next,cheerful?125:190)}};
- u.onerror=()=>{if(id===speechId){clearTimeout(speechTimer);setSpeaking(false)}};
- try{synth.speak(u)}catch{setSpeaking(false)}
+function preferredVoice(synth){
+ const voices=synth.getVoices().filter(v=>/^en(?:-|_)/i.test(v.lang));
+ function score(v){
+  const name=v.name.toLowerCase();
+  let n=0;
+  if(/natural|neural|premium|enhanced/.test(name))n+=100;
+  if(/aria|jenny|ava|samantha|emma|sonia|michelle/.test(name))n+=30;
+  if(/google us english/.test(name))n+=80;
+  if(/^en[-_]us$/i.test(v.lang))n+=12;
+  if(v.default)n+=2;
+  return n;
  }
- speechTimer=setTimeout(()=>{if(id===speechId)stopSpeech()},60000);next();
+ return voices.sort((a,b)=>score(b)-score(a))[0];
+}
+// Prime the browser voice list; some browsers populate it asynchronously.
+if('speechSynthesis' in window)window.speechSynthesis.getVoices();
+function say(message){
+ stopSpeech();sub.textContent=message;
+ if(!('speechSynthesis' in window))return;
+ const id=speechId,synth=window.speechSynthesis;
+ const spoken=message.replace(/https?:\/\/[^\s]+/gi,'').replace(/[*_#`]/g,'').replace(/\s+/g,' ').trim();
+ if(!spoken)return;
+ // Keep short sentences together so the voice can use its own intonation.
+ const sentences=spoken.match(/[^.!?]+(?:[.!?]+(?=\s|$)|$)|[^.!?]+[.!?]*/g)||[spoken];
+ const parts=[];let buffer='';
+ for(const sentence of sentences){
+  for(const piece of (sentence.trim().match(/.{1,180}(?:\s|$)|\S+/g)||[])){
+   const chunk=piece.trim();if(!chunk)continue;
+   if(buffer && (buffer+' '+chunk).length>220){parts.push(buffer);buffer='';}
+   buffer=(buffer?buffer+' ':'')+chunk;
+  }
+ }
+ // Preserve the original text if segmentation would drop any punctuation or words.
+ if(buffer)parts.push(buffer);
+ if(!parts.length || parts.join(' ').replace(/\s/g,'')!==spoken.replace(/\s/g,'')){
+  parts.length=0;let chunk='';
+  for(const word of spoken.split(' ')){
+   if(chunk && (chunk+' '+word).length>210){parts.push(chunk);chunk='';}
+   chunk+=(chunk?' ':'')+word;
+  }
+  if(chunk)parts.push(chunk);
+ }
+ let i=0;
+ function next(){
+  if(id!==speechId)return;
+  if(i>=parts.length){clearTimeout(speechTimer);utterance=null;setSpeaking(false);return;}
+  const part=parts[i++],u=new SpeechSynthesisUtterance(part);utterance=u;
+  const voice=preferredVoice(synth);u.lang=voice?voice.lang:'en-US';if(voice)u.voice=voice;
+  const cheerful=/^(hey|hello|hi|wow|great|awesome|welcome|absolutely|sure|thanks|good morning)\b/i.test(part)||/!/.test(part);
+  const gentle=/\b(sorry|unfortunately|technical trouble)\b/i.test(part);
+  u.pitch=gentle?1.0:cheerful?1.08:1.01;
+  u.rate=gentle?.94:cheerful?1.04:.98;
+  u.volume=1;
+  u.onstart=()=>{if(id===speechId)setSpeaking(true)};
+  u.onend=()=>{if(id===speechId){setSpeaking(false);setTimeout(next,cheerful?100:160)}};
+  u.onerror=()=>{if(id===speechId){clearTimeout(speechTimer);utterance=null;setSpeaking(false)}};
+  try{synth.speak(u)}catch{clearTimeout(speechTimer);setSpeaking(false)}
+ }
+ speechTimer=setTimeout(()=>{if(id===speechId)stopSpeech()},120000);next();
 }
 function setListening(value){listening=value;mic.classList.toggle('on',value);mic.setAttribute('aria-pressed',String(value));status.textContent=value?words().listen:words().idle}
 function stopRecognition(){clearTimeout(recognitionTimer);const old=recognition;recognition=null;if(old){try{old.abort()}catch{}}setListening(false)}
