@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tashi — Physical Prototype & Wiring</title>
+<style>
+:root{--bg:#f2f4f5;--paper:#fff;--ink:#20272e;--muted:#586573;--line:#dce1e6;--soft:#f6f7f8;--amber:#eea83b;--amber2:#ffd480;--green:#167d69;--dark:#1b232c;--radius:15px;--shadow:0 6px 27px #22334809}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}button,input{font:inherit}button{cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #4b9fbc;outline-offset:3px}a{color:#176d82}a:hover{text-decoration:underline}h1,h2,h3,p{margin:0}main{max-width:1430px;margin:0 auto;padding:0 26px 35px}.topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px 0;border-bottom:1px solid var(--line)}.brand{display:flex;gap:10px;align-items:center;font-size:18px;font-weight:750}.logo{width:39px;height:39px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#ffe09c,#e89928);font-size:21px;font-weight:900;color:#302311;box-shadow:inset 0 0 0 2px #db9229}.brand small{display:block;color:var(--muted);font-size:11px;letter-spacing:.08em;font-weight:600}.badge{border:1px solid var(--line);padding:7px 11px;border-radius:30px;font-size:12px;font-weight:650;background:white}.hero{padding:27px 0 19px;display:flex;align-items:flex-end;justify-content:space-between;gap:16px}.eyebrow{color:#866018;letter-spacing:.11em;font-size:12px;font-weight:750;text-transform:uppercase}.hero h1{font-size:clamp(31px,4vw,49px);font-weight:720;line-height:1.1;letter-spacing:-.047em;margin:6px 0 7px}.hero p{color:var(--muted);font-size:15px}.nav{display:flex;gap:7px;padding:5px;background:#e4e8eb;border-radius:11px;margin-bottom:16px;overflow-x:auto}.nav button{padding:11px 16px;white-space:nowrap;flex:1;border:1px solid transparent;border-radius:8px;background:transparent;color:#465563;font-weight:650;font-size:14px}.nav button[aria-selected=true]{background:var(--paper);color:#222b33;border-color:#d1d7dd;box-shadow:0 2px 8px #2233480b}.page[hidden]{display:none!important}.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}.panel-title{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 20px;border-bottom:1px solid var(--line)}.panel-title h2{font-size:18px;letter-spacing:-.018em;font-weight:700}.panel-title p{font-size:13px;color:var(--muted);margin-top:3px}.stage{background:#e8edf0;position:relative;overflow:hidden}.stage canvas{display:block;width:100%;height:auto}.stage-label{position:absolute;top:15px;left:17px;padding:7px 10px;border-radius:7px;background:#fffdf9df;border:1px solid #d6dce0;font-size:12px;font-weight:700;color:#42535f;pointer-events:none}.state{padding:7px 10px;border-radius:7px;font-size:12px;font-weight:750;white-space:nowrap;background:#f4e9ce;color:#866018}.state.active{background:#e3f5ed;color:#14614e}.demo-grid{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:15px;align-items:start}.side{padding:20px}.side h2{font-size:19px;letter-spacing:-.02em}.side p{color:var(--muted);font-size:13px;margin:6px 0 16px}.dist-label{display:flex;align-items:flex-end;justify-content:space-between;font-weight:650;margin-bottom:7px}.dist-label output{font-size:33px;letter-spacing:-.04em;line-height:1;color:#a46813;font-weight:720;font-variant-numeric:tabular-nums}.dist-label output small{font-size:14px;color:#77664b;font-weight:600}.range{width:100%;accent-color:#d89229}.ends{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:3px}.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.btn{background:#fff;color:var(--ink);border:1px solid #cfd6dc;border-radius:8px;padding:9px 13px;font-weight:650;font-size:14px}.btn:hover{background:#f1f4f6}.btn.main{background:#edaa42;color:#30210d;border-color:#d89229}.btn.main:hover{background:#ffca72}.btnrow .btn{flex:1}.division{height:1px;background:var(--line);margin:18px 0}.dialogue{min-height:120px;border:1px solid #ded8cd;background:#fffbf4;border-radius:10px;padding:13px 14px;margin-top:9px}.dialogue strong{color:#93641c;font-size:12px;text-transform:uppercase;letter-spacing:.1em}.dialogue div{font-size:14px;font-weight:500;margin-top:5px}.talking{display:flex;align-items:center;gap:5px;margin:9px 0 0;height:15px;color:#926321}.talking i{display:block;height:6px;width:4px;border-radius:3px;background:#c6bba1}.talking.go i{background:#c68d32;animation:w .65s infinite alternate ease-in-out}.talking i:nth-child(2){height:11px;animation-delay:.1s}.talking i:nth-child(3){height:15px;animation-delay:.24s}.talking i:nth-child(4){height:10px;animation-delay:.2s}.talking i:nth-child(5){height:7px;animation-delay:.3s}@keyframes w{to{transform:scaleY(.25)}}.voice{display:flex;align-items:center;gap:7px;font-size:13px;color:#4b5b67;margin-top:13px}.small{font-size:12px;color:var(--muted)}.system-line{display:flex;align-items:center;gap:8px;padding:14px 16px;flex-wrap:wrap;border-top:1px solid var(--line);color:#475765;font-size:13px}.system-line .step{display:inline-flex;gap:6px;align-items:center}.system-line b{color:#283540}.system-line .arrow{color:#84919b}.callout{padding:12px 15px;margin-top:13px;border-radius:9px;background:#edf5f2;border:1px solid #d1e5dc;color:#36594e;font-size:13px}.callout.warn{background:#fff8e8;border-color:#efdeb4;color:#715a26}.question{display:flex;gap:6px;margin-top:11px}.question input{min-width:0;width:100%;border:1px solid #c8d1d7;border-radius:8px;padding:8px 9px}.subnav{display:flex;gap:8px;flex-wrap:wrap}.subnav button{border:1px solid #d4dce1;border-radius:7px;padding:7px 10px;background:#fff;font-size:13px;font-weight:600;color:#42515c}.subnav button[aria-pressed=true]{background:#f6e9d0;border-color:#d5af67;color:#7b5318}.inside-footer{padding:17px 19px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;border-top:1px solid var(--line)}.component{display:flex;gap:9px;align-items:flex-start;padding:9px;border:1px solid #e3e7ea;border-radius:9px;background:#fafbfc}.component b{display:block;font-size:14px}.component p{font-size:12px;color:#586573;margin-top:2px;line-height:1.4}.number{display:grid;place-items:center;background:#edaa42;color:#433211;border-radius:50%;width:23px;height:23px;font-size:12px;font-weight:800;flex:0 0 23px}.diagram-wrap{background:#e9edf0}.diagram-wrap canvas{width:100%;height:auto;display:block}.wire-actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center;padding:11px 19px;border-top:1px solid var(--line)}.wire-actions span{font-size:13px;font-weight:650}.wire-btn{background:#fff;border:1px solid #d1dae1;border-radius:7px;padding:6px 10px;font-size:12px;font-weight:650;display:flex;gap:7px;align-items:center}.wire-btn[aria-pressed=true]{background:#e9eef2;border-color:#95a5b3}.swatch{width:13px;height:4px;border-radius:3px;display:inline-block}.wires-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:15px;margin-top:15px}.pad{padding:18px 20px}.pad h3{font-size:18px;margin-bottom:8px}.table{border-collapse:collapse;width:100%;font-size:14px}.table th{text-align:left;background:#f0f3f5;color:#435260;font-size:13px;font-weight:650}.table td,.table th{padding:11px 9px;border-bottom:1px solid #e0e5e9;vertical-align:top}.table tr:last-child td{border-bottom:0}.table td:first-child{font-weight:650}.table .circuit-label{display:flex;align-items:center;gap:7px}.ports{display:grid;gap:10px}.port{display:flex;align-items:flex-start;gap:10px;border-bottom:1px solid var(--line);padding:8px 0}.port:last-child{border:0}.porticon{border:1px solid #d0dce3;background:#eff3f5;min-width:43px;text-align:center;border-radius:7px;padding:6px;font-family:monospace;font-weight:750;font-size:11px}.port b{font-size:14px}.port p{font-size:13px;color:var(--muted)}.parts{display:grid;grid-template-columns:1.2fr .82fr;gap:15px}.parts li{margin:9px 0}.steps{display:grid;gap:12px;margin-top:13px}.build-step{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start}.build-step .number{width:29px;height:29px;font-size:13px}.build-step b{font-size:14px}.build-step p{font-size:13px;color:var(--muted);margin-top:3px}.code{font:13px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;background:#222b34;color:#f3f7f9;border-radius:9px;padding:13px;margin-top:12px;white-space:pre-wrap}.sources{margin-top:15px;display:flex;gap:12px;flex-wrap:wrap;font-size:12px}.footer{color:#63717c;font-size:12px;padding:20px 0;display:flex;justify-content:space-between;gap:12px}.controlbar{display:flex;justify-content:space-between;gap:10px;align-items:center}
+@media(max-width:900px){main{padding:0 15px 25px}.demo-grid,.wires-grid,.parts{grid-template-columns:1fr}.hero{padding:22px 0 17px}.inside-footer{grid-template-columns:repeat(2,1fr)}.side{padding:16px}.nav button{font-size:13px;padding:10px 12px}.stage-label{font-size:10px;top:7px;left:7px}.panel-title{padding:13px 15px}.panel-title h2{font-size:16px}.panel-title p{font-size:12px}.footer{flex-direction:column}}@media(max-width:500px){.topbar{padding:15px 0}.badge{font-size:10px}.brand{font-size:16px}.hero p{font-size:13px}.inside-footer{grid-template-columns:1fr}.panel-title{align-items:flex-start;flex-direction:column}.nav{gap:2px}.nav button{padding:9px 10px}.component{padding:8px}.table td,.table th{padding:8px 5px;font-size:12px}.wires-grid .pad{padding:12px}.footer{font-size:11px}}
+
+[hidden]{display:none!important}.zoom-toolbar{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:9px 18px;background:#f9fafb;border-bottom:1px solid var(--line)}.zoom-help{font-size:12px;color:var(--muted)}.zoom-buttons{display:flex;align-items:center;gap:6px}.zoom-btn{border:1px solid #d3dbe0;border-radius:7px;background:white;color:#34434d;font-size:17px;line-height:1;min-width:33px;height:31px;display:grid;place-items:center;font-weight:650}.zoom-btn:hover{background:#e8edf0}.zoom-btn:disabled{opacity:.45}.zoom-buttons output{min-width:50px;text-align:center;color:#475765;font-weight:650;font-size:13px;font-variant-numeric:tabular-nums}.reset-zoom{font-size:12px;padding:0 11px}.zoom-viewport{width:100%;aspect-ratio:var(--aspect);overflow:auto;position:relative;overscroll-behavior:contain;scrollbar-color:#9baeb8 #e4e9eb;touch-action:none}.zoom-viewport canvas{width:100%;height:auto;max-width:none;display:block;touch-action:none}.zoom-viewport.zoomed{cursor:grab}.zoom-viewport.panning{cursor:grabbing}.focus-component{cursor:pointer;transition:border .15s,background .15s}.focus-component:hover,.focus-component:focus-visible{border-color:#d5a14b;background:#fff9ed}.focus-component:focus-visible{outline:2px solid #b87b20}.mic-btn{font-size:12px;padding:8px 10px}.state.thinking{background:#e6eef9;color:#315d8b}.ai-ok{color:#167d69;font-weight:650}.ai-error{color:#a66e16;font-weight:650}@media(max-width:500px){.zoom-toolbar{padding:7px 10px}.zoom-help{font-size:10px}.zoom-btn{min-width:28px;height:29px}.zoom-buttons output{min-width:40px;font-size:11px}}
+</style>
+</head>
+<body><main>
+<header class="topbar"><div class="brand"><span class="logo">T</span><div>UniWatch <small>TASHTECH UNIVERSITY</small></div></div><span class="badge">ENGINEERING PROTOTYPE · SIMULATION</span></header>
+<section class="hero"><div><div class="eyebrow">Introduction to Engineering</div><h1>Tashi: physical prototype</h1><p>See how Tashi detects a visitor, answers with live AI and connects its internal hardware.</p></div></section>
+<nav class="nav" role="tablist" aria-label="Prototype sections">
+<button role="tab" aria-controls="demo" aria-selected="true" data-page="demo">Live demonstration</button>
+<button role="tab" aria-controls="inside" aria-selected="false" data-page="inside">Inside the device</button>
+<button role="tab" aria-controls="wiring" aria-selected="false" data-page="wiring">Breadboard wiring</button>
+</nav>
+<section class="page" id="demo" role="tabpanel">
+<div class="demo-grid">
+ <article class="card"><div class="panel-title"><div><h2>Proximity-activated digital face</h2><p>Move the visitor towards Tashi. The face speaks when the distance is 80 cm or less.</p></div><div id="stateBadge" class="state">STANDBY</div></div>
+ <div class="stage"><canvas id="scene" width="1000" height="495" role="img" aria-label="A circular amber digital assistant on a desk and a simulated visitor approaching it. A distance indicator changes as the visitor moves."></canvas><div class="stage-label">Drag the visitor horizontally</div></div>
+ <div class="system-line"><span class="step"><b>Distance sensor</b> detects visitor</span><span class="arrow">→</span><span class="step"><b>Raspberry Pi</b> activates face</span><span class="arrow">→</span><span class="step"><b>Speaker</b> plays greeting</span></div></article>
+ <aside class="card side">
+ <h2>Visitor control</h2><p>One greeting per approach. Move away beyond 100 cm to reset detection.</p>
+ <div class="dist-label"><label for="distance">Visitor distance</label><output id="distanceValue">180 <small>cm</small></output></div>
+ <input class="range" id="distance" aria-label="Visitor distance in centimetres" type="range" min="35" max="220" value="180" step="1">
+ <div class="ends"><span>Close · 35 cm</span><span>Far · 220 cm</span></div>
+ <div class="btnrow"><button class="btn main" id="approach">Approach Tashi</button><button class="btn" id="leave">Move away</button></div>
+ <div class="division"></div><h3 style="font-size:16px">Tashi's response</h3>
+ <div class="dialogue" aria-live="polite"><strong id="talkLabel">Standby</strong><div id="speechText">Waiting for a visitor to approach.</div><div class="talking" id="wave"><i></i><i></i><i></i><i></i><i></i></div></div>
+ <label class="voice"><input type="checkbox" id="audio" checked> Play spoken voice (browser TTS)</label>
+ <div class="question"><input id="question" type="text" placeholder="Ask Tashi anything…" aria-label="Ask Tashi" maxlength="1500"><button id="mic" class="btn mic-btn" title="Speak your question" aria-label="Speak your question" disabled>Mic</button><button id="ask" class="btn main" disabled>Ask</button></div>
+ <p class="small" style="margin:9px 0 0"><span id="aiStatus">Live AI · checking connection</span></p>
+ <div class="callout warn" id="hostingNote" hidden>Live AI needs this page to run on the original UniWatch GitHub Pages domain. Upload this HTML file to the same repository and open it through GitHub Pages. The hardware simulation itself works locally.</div>
+ </aside>
+</div>
+<div class="callout">Presentation demo: click <b>Approach Tashi</b>, listen to the automatic greeting, then click <b>Move away</b>. The real ToF sensor would replace the simulated visitor distance.</div>
+</section>
+<section class="page" id="inside" role="tabpanel" hidden>
+<article class="card"><div class="panel-title"><div><h2>Enclosure assembly and component placement</h2><p>Select a component below to zoom in, or use the zoom controls.</p></div><div class="subnav"><button id="explodedView" aria-pressed="true">Exploded view</button><button id="assembledView" aria-pressed="false">Front view</button></div></div>
+<div class="zoom-toolbar" data-zoom-toolbar="interior"><span class="zoom-help">Scroll to zoom · drag to pan</span><div class="zoom-buttons"><button class="zoom-btn" data-zoom="interior" data-action="out" aria-label="Zoom out">−</button><output id="interiorZoom">100%</output><button class="zoom-btn" data-zoom="interior" data-action="in" aria-label="Zoom in">+</button><button class="zoom-btn reset-zoom" data-zoom="interior" data-action="reset" aria-label="Reset view">Fit</button></div></div><div class="diagram-wrap zoom-viewport" id="interiorViewport" style="--aspect:1120/550"><canvas id="interior" width="1120" height="550" role="img" aria-label="Exploded cutaway showing the round HDMI display on the removed front panel and the Raspberry Pi, microphone, speaker, sensor and mini breadboard inside the rear enclosure."></canvas></div>
+<div class="inside-footer">
+<div class="component focus-component" data-focus="1" role="button" tabindex="0" title="Click to inspect component"><span class="number">1</span><div><b>Round HDMI LCD</b><p>5-inch screen behind the front panel. Displays Tashi's expressive face.</p></div></div>
+<div class="component focus-component" data-focus="2" role="button" tabindex="0" title="Click to inspect component"><span class="number">2</span><div><b>Raspberry Pi 4</b><p>On ventilated standoffs at the back. Runs the browser and proximity controller.</p></div></div>
+<div class="component focus-component" data-focus="3" role="button" tabindex="0" title="Click to inspect component"><span class="number">3</span><div><b>USB microphone</b><p>Mounted at the upper rim, with an open acoustic port facing the visitor.</p></div></div>
+<div class="component focus-component" data-focus="4" role="button" tabindex="0" title="Click to inspect component"><span class="number">4</span><div><b>USB active speaker</b><p>Lower side near grille. USB audio electronics and amplifier are built in.</p></div></div>
+<div class="component focus-component" data-focus="5" role="button" tabindex="0" title="Click to inspect component"><span class="number">5</span><div><b>VL53L0X + mini breadboard</b><p>Facing forward at the lower rim; unobstructed optical opening detects distance.</p></div></div>
+<div class="component focus-component" data-focus="6" role="button" tabindex="0" title="Click to inspect component"><span class="number">6</span><div><b>Rear cover &amp; stand</b><p>ABS-style concept or printed PETG shell; ventilated cover, fasteners, cable exit and base.</p></div></div>
+</div></article>
+<div class="callout warn"><b>Concept dimensions:</b> Ø230 mm enclosure, approximately 90 mm depth, 310 mm overall height with stand. Screen, mounts, cable bends and component clearances must be checked in a measured CAD model before fabrication.</div>
+</section>
+<section class="page" id="wiring" role="tabpanel" hidden>
+<article class="card"><div class="panel-title"><div><h2>Physical breadboard circuit</h2><p>Raspberry Pi 4 + Adafruit VL53L0X ToF breakout (six-pin STEMMA QT version).</p></div><span class="badge">3.3 V I²C</span></div>
+<div class="zoom-toolbar" data-zoom-toolbar="breadboard"><span class="zoom-help">Scroll to zoom · drag to pan</span><div class="zoom-buttons"><button class="zoom-btn" data-zoom="breadboard" data-action="out" aria-label="Zoom out">−</button><output id="breadboardZoom">100%</output><button class="zoom-btn" data-zoom="breadboard" data-action="in" aria-label="Zoom in">+</button><button class="zoom-btn reset-zoom" data-zoom="breadboard" data-action="reset" aria-label="Reset view">Fit</button></div></div><div class="diagram-wrap zoom-viewport" id="breadboardViewport" style="--aspect:1120/535"><canvas id="breadboard" width="1120" height="535" role="img" aria-label="Raspberry Pi GPIO pins connected by four separate jumper wires to the VL53L0X module on the breadboard. Red is 3.3 V to VIN, black ground to GND, yellow SCL and blue SDA."></canvas></div>
+<div class="wire-actions"><span>Highlight a wire:</span><button class="wire-btn" data-wire="all" aria-pressed="true">All wires</button><button class="wire-btn" data-wire="vin" aria-pressed="false"><i class="swatch" style="background:#d84242"></i>3.3 V</button><button class="wire-btn" data-wire="gnd" aria-pressed="false"><i class="swatch" style="background:#292b33"></i>GND</button><button class="wire-btn" data-wire="scl" aria-pressed="false"><i class="swatch" style="background:#d59a20"></i>SCL</button><button class="wire-btn" data-wire="sda" aria-pressed="false"><i class="swatch" style="background:#2675b9"></i>SDA</button></div>
+</article>
+<article class="card" style="margin-top:15px"><div class="panel-title"><div><h2>Complete bench connection layout</h2><p>All components connected, before fitting into the enclosure. Cable routes are schematic.</p></div></div><div class="zoom-toolbar" data-zoom-toolbar="bench"><span class="zoom-help">Scroll to zoom · drag to pan</span><div class="zoom-buttons"><button class="zoom-btn" data-zoom="bench" data-action="out" aria-label="Zoom out">−</button><output id="benchZoom">100%</output><button class="zoom-btn" data-zoom="bench" data-action="in" aria-label="Zoom in">+</button><button class="zoom-btn reset-zoom" data-zoom="bench" data-action="reset" aria-label="Reset view">Fit</button></div></div><div class="diagram-wrap zoom-viewport" id="benchViewport" style="--aspect:1120/420"><canvas id="bench" width="1120" height="420" role="img" aria-label="Complete electronic connection layout showing display, Raspberry Pi, active USB speaker, USB microphone, breadboard sensor and separate low-voltage power adapters."></canvas></div></article>
+<div class="wires-grid"><article class="card pad"><h3>Exact pin connections</h3><table class="table"><thead><tr><th>Raspberry Pi physical pin</th><th>Sensor pin</th><th>Breadboard</th></tr></thead><tbody>
+<tr><td><span class="circuit-label"><i class="swatch" style="background:#d84242"></i>Pin 1 — 3.3 V</span></td><td>VIN</td><td>A12 ↔ E12</td></tr>
+<tr><td><span class="circuit-label"><i class="swatch" style="background:#292b33"></i>Pin 6 — GND</span></td><td>GND</td><td>A13 ↔ E13</td></tr>
+<tr><td><span class="circuit-label"><i class="swatch" style="background:#d59a20"></i>Pin 5 — GPIO3 / SCL</span></td><td>SCL</td><td>A14 ↔ E14</td></tr>
+<tr><td><span class="circuit-label"><i class="swatch" style="background:#2675b9"></i>Pin 3 — GPIO2 / SDA</span></td><td>SDA</td><td>A15 ↔ E15</td></tr>
+</tbody></table><p class="small">GPIO and XSHUT are unused. Each column A–E is one five-hole connection group; power rails are unused. No external resistors are needed with this specific regulator/level-shifted breakout.</p><div class="callout warn">Power off before wiring. Never apply 5 V directly to Raspberry Pi GPIO; use the 3.3 V pin shown here. Match the actual breakout's printed pin labels.</div></article>
+<article class="card pad"><h3>Other connections — directly to the Pi</h3><div class="ports">
+<div class="port"><span class="porticon">HDMI</span><div><b>Pi micro-HDMI → round LCD HDMI</b><p>Video cable. LCD uses its own regulated 5 V USB-C supply.</p></div></div>
+<div class="port"><span class="porticon">USB</span><div><b>USB microphone → USB port</b><p>Audio input; microphone hardware and conversion are integrated.</p></div></div>
+<div class="port"><span class="porticon">USB</span><div><b>USB active speaker → USB port</b><p>Digital audio output. Select a model with USB audio, not a bare speaker.</p></div></div>
+<div class="port"><span class="porticon">5V</span><div><b>5 V / 3 A USB-C supply → Pi</b><p>Use an appropriate regulated Pi power adapter. No mains wiring inside the device.</p></div></div>
+</div><p class="small" style="margin-top:10px">The display and audio devices do not belong on the GPIO breadboard. They use dedicated digital interfaces.</p></article></div>
+</section>
+<footer class="footer"><span>UniWatch / Tashi — Introduction to Engineering</span><span>Proposed hardware architecture; simplified diagrams, not verified CAD or a built circuit.</span></footer>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),lerp=(a,b,t)=>a+(b-a)*t,TAU=2*Math.PI;
+let page="demo",distance=180,target=180,animating=false,armed=true,nearSamples=0,state="STANDBY",speakingUntil=0,token=0,lastTime=0,sampleTime=0,dragging=false,wire="all",exploded=true;
+function setPage(name){page=name;for(const button of document.querySelectorAll("[data-page]"))button.setAttribute("aria-selected",String(button.dataset.page===name));for(const sec of document.querySelectorAll(".page"))sec.hidden=sec.id!==name;if(name==="inside")drawInside();if(name==="wiring"){drawBreadboard();drawBench()}}
+for(const btn of document.querySelectorAll("[data-page]"))btn.onclick=()=>setPage(btn.dataset.page);
+const API="https://uniwatch-ai.abdurasulovabduhalim0909.workers.dev/";
+const ALLOWED_ORIGIN="https://abdurasulovabduhalim0909-dotcom.github.io";
+const HOSTED=location.origin===ALLOWED_ORIGIN;
+let pendingRequest=null,micRecognition=null;
+const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+function setAIStatus(message,ok=false){$("aiStatus").textContent=message;$("aiStatus").className=ok?"ai-ok":"ai-error"}
+$("hostingNote").hidden=HOSTED;
+async function checkAI(){
+ if(!HOSTED){setAIStatus("AI · GitHub Pages hosting required");return}
+ try{const response=await fetch(API,{method:"GET",cache:"no-store"});if(!response.ok)throw new Error("offline");const data=await response.json();if(!data.ai)throw new Error("AI binding unavailable");setAIStatus("Live AI · connected to UniWatch",true)}
+ catch{setAIStatus("Live AI · connection unavailable")}
+}
+const GREETING="Hello! Welcome to TASHTECH University. I'm Tashi, your virtual campus assistant. How can I help you?";
+function setState(s,text){state=s;$("stateBadge").textContent=s;$("stateBadge").classList.toggle("active",s!=="STANDBY");$("talkLabel").textContent=s==="STANDBY"?"Standby":s==="SPEAKING"?"Speaking":s==="THINKING"?"Thinking":s==="LISTENING"?"Listening":"Ready";$("wave").classList.toggle("go",s==="SPEAKING"||s==="LISTENING");$("stateBadge").classList.toggle("thinking",s==="THINKING");$("ask").disabled=s!=="READY";$("mic").disabled=s!=="READY"||!Recognition||!HOSTED;if(text!==undefined)$("speechText").textContent=text}
+function stopVoice(){token++;try{if("speechSynthesis" in window)window.speechSynthesis.cancel()}catch(e){}}
+function speak(message){
+ stopVoice();const id=token;setState("SPEAKING",message);
+ const seconds=Math.max(2.2,Math.min(13,message.split(/\s+/).length / 2.5));speakingUntil=performance.now()+seconds*1000;
+ if($("audio").checked&&"speechSynthesis" in window&&"SpeechSynthesisUtterance" in window){
+   try{const u=new SpeechSynthesisUtterance(message);u.lang="en-US";u.rate=1.04;u.onstart=()=>{if(id===token&&state==="SPEAKING")speakingUntil=performance.now()+30000};u.onend=()=>{if(id===token&&state==="SPEAKING"){speakingUntil=0;setState("READY")}};u.onerror=()=>{};window.speechSynthesis.speak(u)}catch(e){}
+ }
+}
+function cancelPending(){if(pendingRequest){pendingRequest.abort();pendingRequest=null}if(micRecognition){let r=micRecognition;micRecognition=null;try{r.abort()}catch{}}}
+function sensorSample(){if(distance>100){if(!armed||state!=="STANDBY"){cancelPending();stopVoice();armed=true;nearSamples=0;setState("STANDBY","Waiting for a visitor to approach.")}return}if(distance<=80&&armed){nearSamples++;if(nearSamples>=3){armed=false;nearSamples=0;speak(GREETING)}}else if(armed)nearSamples=0}
+function setDistance(d){distance=clamp(d,35,220);$("distance").value=String(Math.round(distance));$("distanceValue").innerHTML=Math.round(distance)+' <small>cm</small>'}
+$("distance").oninput=e=>{animating=false;setDistance(+e.target.value)};
+$("approach").onclick=()=>{target=45;animating=true};
+$("leave").onclick=()=>{target=180;animating=true};
+$("audio").onchange=()=>{if(!$("audio").checked)stopVoice()};
+async function askAI(question){
+ const q=String(question||"").trim();
+ if(state!=="READY"||!q)return;
+ if(q.length>1500){setState("READY","Please ask a shorter question.");return}
+ if(!HOSTED){setState("READY","Open the simulator from the UniWatch GitHub Pages domain to connect to live AI.");return}
+ const controller=new AbortController();pendingRequest=controller;
+ setState("THINKING","Thinking…");
+ $("question").value="";
+ const timer=setTimeout(()=>controller.abort(),60000);
+ try{
+   const response=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:q}),signal:controller.signal});
+   const data=await response.json();
+   if(!response.ok||typeof data.answer!=="string"||!data.answer.trim())throw new Error("AI request failed");
+   if(pendingRequest!==controller||armed)return;
+   pendingRequest=null;setAIStatus("Live AI · connected to UniWatch",true);speak(data.answer.trim());
+ }catch(error){
+   if(pendingRequest!==controller||armed)return;
+   pendingRequest=null;$("question").value=q;setAIStatus("Live AI · request failed");
+   setState("READY",error?.name==="AbortError"?"The AI took too long. Please try again.":"I couldn't reach the UniWatch AI. Check your connection and try again.");
+ }finally{clearTimeout(timer)}
+}
+$("ask").onclick=()=>askAI($("question").value);
+$("question").onkeydown=e=>{if(e.key==="Enter")$("ask").click()};
+$("mic").onclick=()=>{
+ if(!Recognition||!HOSTED||state!=="READY")return;
+ const recognition=new Recognition();micRecognition=recognition;recognition.lang="en-US";recognition.interimResults=false;recognition.maxAlternatives=1;
+ recognition.onresult=e=>{if(micRecognition!==recognition||armed)return;micRecognition=null;const q=e.results?.[0]?.[0]?.transcript?.trim()||"";setState("READY");if(q){$("question").value=q;askAI(q)}};
+ recognition.onerror=()=>{if(micRecognition===recognition){micRecognition=null;setState("READY","Microphone unavailable. Please type your question.")}};
+ recognition.onend=()=>{if(micRecognition===recognition){micRecognition=null;setState("READY","Ready for your question.")}};
+ try{setState("LISTENING","Listening…");recognition.start()}catch{micRecognition=null;setState("READY","Microphone unavailable. Please type your question.")}
+};
+const scene=$("scene");
+function pointerDistance(e){const r=scene.getBoundingClientRect(),x=(e.clientX-r.left)*1000/r.width;return (x-420)/2.1}
+scene.onpointerdown=e=>{const x=pointerDistance(e);if(Math.abs(x-distance)<45){dragging=true;animating=false;scene.setPointerCapture(e.pointerId);setDistance(x)}};
+scene.onpointermove=e=>{if(dragging)setDistance(pointerDistance(e))};scene.onpointerup=scene.onpointercancel=()=>dragging=false;scene.style.touchAction="none";
+$("explodedView").onclick=()=>{exploded=true;$("explodedView").setAttribute("aria-pressed","true");$("assembledView").setAttribute("aria-pressed","false");setZoom("interior",1)};
+$("assembledView").onclick=()=>{exploded=false;$("explodedView").setAttribute("aria-pressed","false");$("assembledView").setAttribute("aria-pressed","true");setZoom("interior",1)};
+for(const btn of document.querySelectorAll("[data-wire]"))btn.onclick=()=>{wire=btn.dataset.wire;for(const b of document.querySelectorAll("[data-wire]"))b.setAttribute("aria-pressed",String(b.dataset.wire===wire));drawBreadboard()};
+const color=(c,x,y,x2,y2,stops)=>{const g=c.createLinearGradient(x,y,x2,y2);for(const [n,v] of stops)g.addColorStop(n,v);return g};
+function rr(c,x,y,w,h,r,fill,stroke=null,sw=1){c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=sw;c.stroke()}}
+function circ(c,x,y,r,fill,stroke=null,sw=1){c.beginPath();c.arc(x,y,r,0,TAU);if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.lineWidth=sw;c.strokeStyle=stroke;c.stroke()}}
+function ellipse(c,x,y,rx,ry,fill){c.beginPath();c.ellipse(x,y,rx,ry,0,0,TAU);c.fillStyle=fill;c.fill()}
+function line(c,pts,stroke,w=2,dash=[]){c.strokeStyle=stroke;c.lineWidth=w;c.lineCap="round";c.lineJoin="round";c.setLineDash(dash);c.beginPath();pts.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.stroke();c.setLineDash([])}
+function text(c,s,x,y,opts={}){c.fillStyle=opts.color||"#26323b";c.font=(opts.bold?"700 ":"500 ")+(opts.size||14)+"px system-ui";c.textAlign=opts.align||"left";c.textBaseline=opts.baseline||"alphabetic";c.fillText(s,x,y)}
+function background(c,w,h){c.fillStyle=color(c,0,0,0,h,[[0,"#e9eef1"],[.65,"#f6f8f9"],[1,"#d9e2e7"]]);c.fillRect(0,0,w,h)}
+function face(c,x,y,r,state,now){
+ c.save();c.translate(x,y);c.scale(r/100,r/100);
+ // bevel and enclosure shell, with digital display inset.
+ circ(c,15,-5,100,color(c,-90,-80,110,80,[[0,"#b07427"],[.45,"#f0aa40"],[1,"#946022"]]),"#af7528",1.5);
+ circ(c,0,0,100,color(c,-80,-90,90,100,[[0,"#fff0be"],[.32,"#ffcb6a"],[.65,"#e6a23a"],[1,"#b97627"]]),"#d39436",1.4);
+ circ(c,0,-2,60,"#8b5f2f","#f4d599",2);
+ circ(c,0,-2,56,color(c,-45,-70,65,80,[[0,"#34454d"],[.55,"#101c25"],[1,"#091016"]]),"#29383f",2);
+ c.save();c.scale(.76,.76);for(let i=0;i<12;i++){let a=i*TAU/12-Math.PI/2;line(c,[[Math.cos(a)*65,Math.sin(a)*65-2],[Math.cos(a)*69,Math.sin(a)*69-2]],i%3===0?"#d5b26d":"#6e8990",i%3===0?2.5:1.2)}
+ const active=state!=="STANDBY",eyes=active?"#a4fff0":"#f6d78b",bh=(now%4900)<115?3:26;
+ c.shadowColor=active?"#5aeccb":"#e9bd65";c.shadowBlur=8;for(const xx of [-24,24]){rr(c,xx-9,-16-bh/2,18,bh,8,eyes);if(bh>7)rr(c,xx-4,-12-bh/2,5,7,2,"#effffc")}
+ c.shadowBlur=0;if(state==="SPEAKING"){let mh=5+6*Math.abs(Math.sin(now/88));ellipse(c,0,24,13,mh,eyes);ellipse(c,0,24,8,Math.max(2,mh-4),"#152831")}else if(state==="THINKING"){for(let i=-1;i<=1;i++){const pulse=1.8+1.6*Math.max(0,Math.sin(now/140-i));circ(c,i*8,25,pulse,eyes)}}else if(state==="LISTENING"){c.beginPath();c.moveTo(-13,22);c.lineTo(-7,15);c.lineTo(0,30);c.lineTo(7,15);c.lineTo(13,22);c.strokeStyle=eyes;c.lineWidth=2.7;c.stroke()}else{c.beginPath();c.moveTo(-13,19);c.quadraticCurveTo(0,32,13,19);c.strokeStyle=eyes;c.lineWidth=3.5;c.lineCap="round";c.stroke()}
+ text(c,state==="STANDBY"?"STANDBY":state,0,47,{align:"center",size:7,bold:true,color:active?"#b8ffeb":"#cbb67d"});c.restore();text(c,"TASHI",0,-76,{align:"center",size:9,bold:true,color:"#7c4d1b"});
+ // optical distance window and acoustic aperture
+ rr(c,-10,83,20,11,4,"#8c5d29","#f8d189");rr(c,-6,85,12,7,2,"#21323b");circ(c,-2,88.5,1.5,"#9dbbb7");circ(c,3,88.5,1.5,"#a8c4c0");
+ for(let i=0;i<4;i++)circ(c,29+i*4,-86,1.3,"#795025");circ(c,-37,85,2.6,active?"#50caae":"#a3783c");
+ c.restore();
+}
+function stand(c,x,y,s=1){c.save();c.translate(x,y);c.scale(s,s);ellipse(c,8,10,84,14,"#52606a22");rr(c,-54,-10,114,20,8,color(c,-50,-10,50,10,[[0,"#f6ba56"],[.55,"#d8912f"],[1,"#a86a26"]]),"#aa702e");rr(c,-47,4,100,8,4,"#494b48");rr(c,-19,-80,40,72,8,color(c,-20,-80,20,0,[[0,"#ffc76e"],[1,"#b9792c"]]),"#bc822d");c.restore()}
+function visitor(c,x,y,now,moving){
+ c.save();c.translate(x,y);
+ ellipse(c,7,2,31,9,"#58667330");const walk=moving?Math.sin(now/130)*9:0;
+ line(c,[[-7,-65],[-12+walk,-33],[-15+walk,-2]],"#455363",17);line(c,[[9,-65],[15-walk,-34],[17-walk,-2]],"#303f50",17);
+ rr(c,-28+walk,-7,23,11,5,"#233744");rr(c,6-walk,-7,24,11,5,"#233744");
+ rr(c,-25,-150,51,91,17,color(c,-25,-150,27,-60,[[0,"#7999aa"],[.55,"#47778b"],[1,"#2e5d71"]]),"#40697a");
+ line(c,[[-22,-132],[-33,-104],[-27,-78]],"#537f92",14);circ(c,-27,-77,7,"#bd9679");
+ line(c,[[25,-132],[34,-108],[31,-81]],"#315d73",13);circ(c,31,-80,7,"#b58c6e");
+ rr(c,-7,-163,14,19,5,"#bb9379");
+ ellipse(c,-2,-184,24,29,color(c,-22,-208,22,-157,[[0,"#e6c1a3"],[1,"#ae8061"]]));
+ c.beginPath();c.ellipse(1,-195,24,15,.1,Math.PI,TAU);c.fillStyle="#293944";c.fill();
+ // side-profile nose and eye toward Tashi
+ c.beginPath();c.moveTo(-23,-186);c.lineTo(-32,-177);c.lineTo(-22,-175);c.fillStyle="#c69c80";c.fill();circ(c,-15,-187,1.9,"#2b3842");
+ c.restore();
+}
+function drawScene(now){
+ const c=scene.getContext("2d"),w=1000,h=495;background(c,w,h);
+ c.fillStyle=color(c,0,335,0,495,[[0,"#d6dce0"],[1,"#b9c4ca"]]);c.fillRect(0,335,w,160);
+ for(let i=0;i<8;i++)line(c,[[0,355+i*18],[1000,355+i*18]],"#ffffff38",1);
+ // physical tabletop and device
+ ellipse(c,264,335,161,22,"#75848b30");rr(c,100,339,328,22,6,"#82939d","#6d808b");rr(c,112,360,18,85,4,"#80939c");rr(c,392,360,18,85,4,"#80939c");
+ rr(c,93,330,342,13,5,color(c,93,330,93,345,[[0,"#fafafa"],[1,"#c1cbd1"]]),"#a6b2b9");
+ stand(c,260,327,1.1);face(c,254,188,120,state,now);
+ // sensor beam in front of the visitor
+ const px=420+distance*2.1,beamActive=distance<=80, sensorSrc=[254,295];
+ c.save();c.globalAlpha=beamActive?.18:.06;c.fillStyle=beamActive?"#1b9b7d":"#bd912e";c.beginPath();c.moveTo(sensorSrc[0],sensorSrc[1]);c.lineTo(px-20,269);c.lineTo(px-20,337);c.closePath();c.fill();c.restore();
+ line(c,[sensorSrc,[px-27,310]],beamActive?"#259a83":"#b68b38",1.5,[7,6]);
+ visitor(c,px,420,now,animating);
+ const boundary=420+80*2.1;
+ line(c,[[boundary,352],[boundary,433]],"#489683",1.4,[5,4]);text(c,"80 cm trigger",boundary,449,{align:"center",size:11,bold:true,color:"#337d6d"});
+ line(c,[[390,435],[px-17,435]],"#566c76",1.6);line(c,[[390,428],[390,442]],"#566c76",1.6);line(c,[[px-17,428],[px-17,442]],"#566c76",1.6);
+ const center=(390+px-17)/2;rr(c,center-37,408,74,24,6,"#ffffffeb","#b7c5cb");text(c,Math.round(distance)+" cm",center,425,{align:"center",size:13,bold:true,color:beamActive?"#1a8069":"#465865"});
+ // the state is visible on the face and independently indicated.
+ rr(c,435,25,216,54,9,"#ffffffed","#d0dce1");text(c,beamActive?"VISITOR IN RANGE":"VISITOR OUTSIDE RANGE",543,47,{align:"center",size:12,bold:true,color:beamActive?"#19765f":"#697681"});text(c,beamActive?"Sensor detects distance":"Sensor monitoring",543,64,{align:"center",size:12,color:"#5a6c76"});
+}
+function pin(c,x,y,active,col="#c2a267"){circ(c,x,y,active?4.3:2.7,active?col:"#b99757",active?"#fff":null,1.2);circ(c,x,y,active?1.65:1.2,"#272b2d")}
+function piBoard(c,x,y,w,h,withHeader=true){
+ c.save();c.translate(x,y);c.scale(w/300,h/196);
+ rr(c,3,5,300,196,10,"#25392c30");rr(c,0,0,300,196,9,color(c,0,0,300,196,[[0,"#2e8251"],[.55,"#266c44"],[1,"#1b5132"]]),"#195233",1.2);
+ for(const [xx,yy] of [[12,12],[288,12],[12,184],[288,184]])circ(c,xx,yy,5,"#d2b96a","#7e6b2b");
+ // chips, connector placement and traces (schematic representation).
+ rr(c,100,70,51,47,4,"#283239","#96ad9e");rr(c,107,77,37,33,2,"#343c42");text(c,"BCM2711",125,97,{size:8,align:"center",color:"#e0e8e7",bold:true});
+ rr(c,165,67,54,29,3,"#202b30","#98ad9b");text(c,"RAM",192,85,{size:8,align:"center",color:"#c7d8cc"});
+ rr(c,51,44,31,25,2,"#a8b2b0","#74858a");rr(c,54,47,25,19,1,"#e4eeee");
+ for(let i=0;i<8;i++){rr(c,70+i*10,132+(i%2)*8,7,5,1,"#d4bf8d");rr(c,78+i*11,151,5,4,1,"#9ed1b2");line(c,[[76+i*10,126],[93+i*9,109]],"#53a97677",.9)}
+ for(let i=0;i<3;i++){rr(c,228,24+i*49,69,35,4,color(c,228,24,297,59,[[0,"#d3d9d9"],[1,"#82949c"]]),"#50646a");rr(c,281,28+i*49,17,27,1,i===0?"#203742":"#111d27")}
+ // micro HDMI and power along lower edge.
+ rr(c,26,173,32,27,3,"#b4c0c5","#6f8087");rr(c,31,194,22,5,1,"#20303b");
+ for(let i=0;i<2;i++){rr(c,78+39*i,174,29,25,3,"#aebbbf","#687b84");rr(c,84+39*i,194,17,5,1,"#202d33")}
+ rr(c,163,174,26,23,3,"#27343a","#839795");
+ rr(c,10,84,22,54,2,"#b4b4a9","#8d8d7f");text(c,"microSD",21,111,{size:7,align:"center",color:"#58625c"});
+ text(c,"Raspberry Pi",110,166,{size:13,bold:true,color:"#d9efe1"});text(c,"4 MODEL B",199,165,{size:8,color:"#cce7d5"});
+ if(withHeader){rr(c,8,11,215,32,3,"#292e2c","#8d9b80");for(let i=0;i<20;i++)for(let row=0;row<2;row++){const n=i*2+row+1,active=[1,3,5,6].includes(n),col={1:"#d84242",3:"#2675b9",5:"#d59a20",6:"#292b33"}[n];pin(c,15+10.5*i,20+14*row,active,col)}}
+ c.restore();
+ const pins={};for(let i=0;i<20;i++)for(let row=0;row<2;row++)pins[i*2+row+1]=[x+(15+10.5*i)*w/300,y+(20+14*row)*h/196];return pins;
+}
+function speaker(c,x,y,r){circ(c,x,y,r+5,"#343e46","#1d2a31",2);circ(c,x,y,r,"#73838c","#b7c4cb",2);circ(c,x,y,r*.78,color(c,x-r,y-r,x+r,y+r,[[0,"#454e54"],[.5,"#29333a"],[1,"#141f24"]]));circ(c,x,y,r*.36,"#3e4b54","#51646d",2);for(let i=0;i<4;i++){let a=i*TAU/4+.785;circ(c,x+Math.cos(a)*(r+2),y+Math.sin(a)*(r+2),2,"#d0d9de")}}
+function microphone(c,x,y,w,h){rr(c,x,y,w,h,6,"#1f2932","#5c707c");rr(c,x+4,y+4,w-8,h-8,4,"#4c5b65");for(let i=0;i<10;i++)circ(c,x+8+i*(w-16)/9,y+h/2,1.2,"#17242b");rr(c,x+w-5,y+5,8,h-10,2,"#aebbc2")}
+function sensorMini(c,x,y,w,h){rr(c,x,y,w,h,4,"#283540","#172229");for(const p of [[x+6,y+6],[x+w-6,y+6],[x+6,y+h-6],[x+w-6,y+h-6]])circ(c,...p,2.6,"#b79c63");rr(c,x+w*.37,y+h*.24,w*.27,h*.28,2,"#677175");rr(c,x+w*.41,y+h*.29,w*.17,h*.13,2,"#131e26");for(let i=0;i<6;i++)pin(c,x+8+(w-16)*i/5,y+h-5,false);text(c,"VL53L0X",x+w/2,y+h*.69,{size:Math.max(6,w/11),color:"#dce5e8",align:"center",bold:true})}
+function miniBoard(c,x,y,w,h){rr(c,x,y,w,h,5,"#fdfdfd","#b6c3c9");let sep=w/14;for(let i=0;i<12;i++)for(let j=0;j<5;j++){circ(c,x+sep*(i+1),y+7+j*5,1.2,"#839095");circ(c,x+sep*(i+1),y+h-7-j*5,1.2,"#839095")}rr(c,x+3,y+h/2-2,w-6,4,2,"#d4dce0")}
+function mark(c,n,x,y){circ(c,x,y,13,"#eeaa43","#fff",2);text(c,String(n),x,y+4.5,{size:13,bold:true,align:"center",color:"#443113"})}
+const ZOOM_IDS=["interior","breadboard","bench"],SIZE={interior:[1120,550],breadboard:[1120,535],bench:[1120,420]},zoomState={interior:1,breadboard:1,bench:1};
+const LEVELS=[1,1.25,1.5,2,2.5,3,4];
+function prepareDiagram(id){
+ const canvas=$(id),viewport=$(id+"Viewport"),[w,h]=SIZE[id],factor=zoomState[id],vw=viewport.clientWidth||w;
+ const density=Math.min(4.5,Math.max(1.0,vw/w*factor*Math.min(1.5,window.devicePixelRatio||1)));
+ const cw=Math.round(w*density),ch=Math.round(h*density);
+ if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch}
+ canvas.style.width=(factor*100)+"%";
+ const context=canvas.getContext("2d");context.setTransform(cw/w,0,0,ch/h,0,0);context.clearRect(0,0,w,h);return context
+}
+function renderDiagram(id){if(id==="interior")drawInside();else if(id==="breadboard")drawBreadboard();else drawBench()}
+function updateZoomUI(id){const v=zoomState[id];$(id+"Zoom").textContent=Math.round(v*100)+"%";$(id+"Viewport").classList.toggle("zoomed",v>1);
+ for(const b of document.querySelectorAll("[data-zoom]"))if(b.dataset.zoom===id){if(b.dataset.action==="out")b.disabled=v<=1;if(b.dataset.action==="in")b.disabled=v>=4}
+}
+function setZoom(id,value,anchor=null,focus=null){
+ const viewport=$(id+"Viewport"),canvas=$(id),previous=zoomState[id];value=clamp(value,1,4);
+ const ax=anchor?.x??viewport.clientWidth/2,ay=anchor?.y??viewport.clientHeight/2,oldWidth=canvas.offsetWidth||SIZE[id][0]*previous,oldHeight=canvas.offsetHeight||SIZE[id][1]*previous;
+ const fx=focus?focus.x/SIZE[id][0]:(viewport.scrollLeft+ax)/oldWidth,fy=focus?focus.y/SIZE[id][1]:(viewport.scrollTop+ay)/oldHeight;
+ zoomState[id]=value;renderDiagram(id);updateZoomUI(id);
+ if(value===1){viewport.scrollLeft=0;viewport.scrollTop=0}else{viewport.scrollLeft=fx*canvas.offsetWidth-ax;viewport.scrollTop=fy*canvas.offsetHeight-ay}
+}
+function zoomStep(id,dir,anchor=null){let v=zoomState[id],next=dir>0?LEVELS.find(n=>n>v+.001):[...LEVELS].reverse().find(n=>n<v-.001);setZoom(id,next??v,anchor)}
+for(const b of document.querySelectorAll("[data-zoom]"))b.onclick=()=>{const {zoom,action}=b.dataset;if(action==="reset")setZoom(zoom,1);else zoomStep(zoom,action==="in"?1:-1)}
+for(const id of ZOOM_IDS){
+ const viewport=$(id+"Viewport");let pan=null;
+ viewport.addEventListener("wheel",e=>{e.preventDefault();const rect=viewport.getBoundingClientRect();zoomStep(id,e.deltaY<0?1:-1,{x:e.clientX-rect.left,y:e.clientY-rect.top})},{passive:false});
+ viewport.addEventListener("pointerdown",e=>{if(zoomState[id]<=1||e.button!==0)return;pan={x:e.clientX,y:e.clientY,left:viewport.scrollLeft,top:viewport.scrollTop};viewport.setPointerCapture(e.pointerId);viewport.classList.add("panning")});
+ viewport.addEventListener("pointermove",e=>{if(pan){viewport.scrollLeft=pan.left-(e.clientX-pan.x);viewport.scrollTop=pan.top-(e.clientY-pan.y)}});
+ const end=()=>{pan=null;viewport.classList.remove("panning")};viewport.addEventListener("pointerup",end);viewport.addEventListener("pointercancel",end);updateZoomUI(id)
+}
+const FOCUS={1:{x:270,y:270,z:2},2:{x:785,y:220,z:3},3:{x:786,y:130,z:4},4:{x:710,y:338,z:3.5},5:{x:785,y:398,z:4},6:{x:785,y:275,z:2}};
+function focusInside(n){if(!exploded)$("explodedView").click();const f=FOCUS[n];if(f)setZoom("interior",f.z,null,f)}
+for(const b of document.querySelectorAll("[data-focus]")){
+ b.onclick=()=>focusInside(b.dataset.focus);b.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();focusInside(b.dataset.focus)}}
+}
+window.addEventListener("resize",()=>{if(page==="inside")drawInside();else if(page==="wiring"){drawBreadboard();drawBench()}});
+function drawInside(){
+ const c=prepareDiagram("interior");background(c,1120,550);
+ if(!exploded){stand(c,560,490,1.4);face(c,560,252,174,state,performance.now());text(c,"FRONT ASSEMBLY",560,32,{align:"center",size:13,bold:true,color:"#526778"});text(c,"Ø230 mm concept body",560,520,{align:"center",size:13,color:"#586573"});return}
+ text(c,"FRONT PANEL",270,40,{align:"center",size:13,bold:true,color:"#5a6e7c"});text(c,"OPEN REAR HOUSING",785,40,{align:"center",size:13,bold:true,color:"#5a6e7c"});
+ // detached front module.
+ ellipse(c,272,484,144,16,"#6e7d8630");circ(c,285,262,161,"#b77b35","#a87435");circ(c,270,270,162,color(c,117,120,427,430,[[0,"#ffdead"],[.4,"#f1bb67"],[1,"#bc843b"]]),"#c39858",2);
+ // round LCD inside square mounting flange, behind circular front bezel
+ rr(c,163,163,214,214,9,"#464f53","#677678");for(const xx of [177,363])for(const yy of [177,363])circ(c,xx,yy,4,"#c6cbd0","#849196");
+ circ(c,270,270,92,color(c,170,180,370,360,[[0,"#415661"],[.6,"#1c2c36"],[1,"#111c23"]]),"#728690",2);
+ rr(c,238,243,16,29,8,"#9bf7e6");rr(c,285,243,16,29,8,"#9bf7e6");c.beginPath();c.moveTo(254,294);c.quadraticCurveTo(270,308,286,294);c.strokeStyle="#9bf7e6";c.lineWidth=3;c.stroke();
+ text(c,"5-inch ROUND LCD",270,341,{size:10,bold:true,align:"center",color:"#94b8c0"});rr(c,376,254,15,28,3,"#aab4b6");text(c,"HDMI",386,248,{size:9,color:"#5f655e",align:"center"});
+ // movement arrow and video cable between detached face and back
+ line(c,[[435,267],[520,267]],"#9aaab5",2,[5,5]);line(c,[[507,258],[520,267],[507,276]],"#9aaab5",2);text(c,"Remove front cover",477,249,{size:12,align:"center",color:"#536674"});
+ // rear shell open cavity, stand and screw bosses.
+ stand(c,785,483,1.25);circ(c,800,268,176,color(c,630,90,984,450,[[0,"#cf9854"],[1,"#9a622b"]]),"#a77338",2);circ(c,785,275,177,color(c,610,95,950,455,[[0,"#f7c679"],[.55,"#dca55c"],[1,"#bd823c"]]),"#b77d37",2);
+ circ(c,785,275,159,color(c,640,116,925,429,[[0,"#8b6337"],[.45,"#bb914f"],[1,"#e0b271"]]),"#9b713e",2);
+ circ(c,785,275,151,"#5b5143","#9c875f",1);for(let i=0;i<6;i++){let a=i*TAU/6+.3;circ(c,785+Math.cos(a)*159,275+Math.sin(a)*159,5,"#7f5c31","#d9b574")}
+ // mounting surfaces: ventilation and Pi standoffs
+ rr(c,689,161,194,117,5,"#8b8b76","#afa48c",2);for(const xx of [699,873])for(const yy of [171,269])circ(c,xx,yy,6,"#d1b27c");
+ const pins=piBoard(c,703,168,165,108);
+ // separate mic above the board and speaker near the lower grille
+ microphone(c,753,120,65,18);
+ speaker(c,710,338,32);
+ miniBoard(c,754,365,62,40);sensorMini(c,756,393,58,30);
+ // cable routing (simplified harnesses with different interfaces)
+ line(c,[[785,138],[785,153],[887,153],[887,192],[868,192]],"#a7d5d9",3);line(c,[[710,301],[710,289],[890,289],[890,228],[868,228]],"#7fc1d0",3);
+ const harness=[["#e95855",1],["#1f2630",6],["#dfbd58",5],["#4c9bdd",3]];harness.forEach(([col,n],j)=>line(c,[pins[n],[688-j*3,153-j*3],[900+j*3,153-j*3],[918+j*3,280+j*3],[810+j*2,378+j*3]],col,2));
+ line(c,[[391,268],[405,281],[453,281],[475,305],[626,305],[697,282],[747,282]],"#5588a8",3,[7,4]);text(c,"HDMI cable",492,300,{size:11,color:"#456b83"});
+ // apertures on lower edge and upper mic grill aligned to mounted elements
+ line(c,[[785,405],[785,434]],"#c8c5aa",1.5,[4,3]);for(let j=0;j<4;j++)circ(c,765+j*13,105,2,"#362d22");
+ text(c,"front optical opening",785,447,{size:11,align:"center",color:"#6e5633"});text(c,"vent / microphone opening",785,91,{size:11,align:"center",color:"#6b5336"});
+ // numbered physical callouts, with matching descriptions below.
+ mark(c,1,147,151);line(c,[[160,156],[189,185]],"#9a7d51",1.2);
+ mark(c,2,679,203);line(c,[[692,203],[704,203]],"#d0c7b7",1.4);
+ mark(c,3,849,123);line(c,[[836,123],[818,123]],"#b7aa90",1.4);
+ mark(c,4,654,338);line(c,[[667,338],[675,338]],"#c9beb0",1.4);
+ mark(c,5,847,396);line(c,[[834,396],[814,396]],"#c9beb0",1.4);
+ mark(c,6,954,405);line(c,[[941,405],[923,404]],"#9a7d51",1.4);
+ text(c,"Display face and bezel",270,490,{align:"center",size:14,bold:true,color:"#536b7a"});text(c,"Internal hardware arrangement",785,522,{align:"center",size:14,bold:true,color:"#536b7a"});
+}
+const wireDefs=[
+ {key:"vin",pin:1,col:12,color:"#d84242",label:"3.3 V → VIN",lane:71},
+ {key:"gnd",pin:6,col:13,color:"#30323a",label:"GND → GND",lane:383},
+ {key:"scl",pin:5,col:14,color:"#c38b18",label:"GPIO3 / SCL",lane:47},
+ {key:"sda",pin:3,col:15,color:"#2675b9",label:"GPIO2 / SDA",lane:95}
+];
+function drawBreadboard(){
+ const c=prepareDiagram("breadboard");background(c,1120,535);
+ text(c,"RASPBERRY PI 4",188,25,{size:13,bold:true,align:"center",color:"#506575"});text(c,"SOLDERLESS BREADBOARD",768,25,{size:13,bold:true,align:"center",color:"#506575"});
+ const p=piBoard(c,39,126,300,196);
+ // USB and HDMI ports labelled where they appear on the schematic.
+ text(c,"USB",326,339,{size:11,bold:true,align:"right",color:"#536775"});line(c,[[320,326],[320,316]],"#708794",1);
+ text(c,"POWER",79,346,{size:10,bold:true,align:"center",color:"#536775"});text(c,"2 × micro-HDMI",152,346,{size:10,bold:true,align:"center",color:"#536775"});text(c,"40-pin GPIO header (pins 1–6 used)",188,113,{size:11,bold:true,align:"center",color:"#536775"});
+ const bx=454,by=115,bw=633,bh=390,holeX=col=>bx+34+(col-1)*18.8,holeY=row=>row<5?232+18*row:350+18*(row-5);
+ rr(c,bx+3,by+7,bw,bh,10,"#62718135");rr(c,bx,by,bw,bh,10,color(c,bx,by,bx+bw,by+bh,[[0,"#fff"],[.75,"#fcfcfc"],[1,"#edf0f1"]]),"#bfc9d0",1.5);
+ // rails are drawn but unused in this circuit.
+ for(const y of [151,172,458,479]){const col=(y===151||y===458)?"#d47070":"#527fb5";line(c,[[bx+14,y+5],[bx+bw-14,y+5]],col,1.2);for(let i=1;i<=30;i++)circ(c,holeX(i),y,2.1,"#91a0a8");text(c,(y===151||y===458)?"+":"−",bx+8,y+3,{size:13,bold:true,align:"center",color:col})}
+ rr(c,bx+9,320,bw-18,15,4,"#cdd6db","#d5dce2");
+ // highlight the four connected A-E column strips; each strip is a single electrical node.
+ for(const a of wireDefs){if(wire==="all"||wire===a.key){c.save();c.globalAlpha=.17;rr(c,holeX(a.col)-7,holeY(0)-8,14,holeY(4)-holeY(0)+16,6,a.color);c.restore()}}
+ const rows="ABCDEFGHIJ";for(let j=0;j<10;j++){text(c,rows[j],bx+10,holeY(j)+4,{size:10,bold:true,align:"center",color:"#71818c"});for(let i=1;i<=30;i++){rr(c,holeX(i)-2.3,holeY(j)-2.3,4.6,4.6,1,"#9eabb2");rr(c,holeX(i)-1,holeY(j)-1,2,2,0.5,"#3e484e")}}
+ for(let i=1;i<=30;i++)if([1,5,10,12,13,14,15,16,17,20,25,30].includes(i)){text(c,String(i),holeX(i),218,{size:10,align:"center",color:"#586974"});text(c,String(i),holeX(i),440,{size:10,align:"center",color:"#586974"})}
+ // Jumper paths end in row E, sensor pins in row A of the same column.
+ for(const a of wireDefs){
+  const active=wire==="all"||a.key===wire,src=p[a.pin],dst=[holeX(a.col),holeY(4)];c.save();c.globalAlpha=active?1:.15;
+  let pts;if(a.key==="gnd")pts=[src,[src[0],src[1]+29],[357,src[1]+29],[380,a.lane],[dst[0],a.lane],dst];
+  else{const turn={vin:397,scl:414,sda:431}[a.key], approachY={vin:262,scl:277,sda:292}[a.key];pts=[src,[src[0],a.lane],[turn,a.lane],[turn,approachY],[dst[0],approachY],dst]}
+  line(c,pts,"#fff",6);line(c,pts,a.color,3.4);circ(c,src[0],src[1],4,a.color,"#fff",1);circ(c,dst[0],dst[1],4.4,a.color,"#f7f7f7",1.3);c.restore()
+ }
+ // the six-pin Adafruit-style breakout is mounted in row A, pin order VIN GND SCL SDA GPIO XSHUT.
+ const sx=holeX(12)-15,sy=164,sw=holeX(17)-holeX(12)+30,sh=68;
+ rr(c,sx+2,sy+3,sw,sh,5,"#34475344");rr(c,sx,sy,sw,sh,5,"#28343c","#161e24",1.5);for(const xx of [sx+6,sx+sw-6])for(const yy of [sy+6,sy+sh-15])circ(c,xx,yy,3,"#c4a662");
+ rr(c,sx+sw/2-13,sy+9,26,18,3,"#57636a","#8d9ba3");rr(c,sx+sw/2-7,sy+13,14,7,1,"#111e25");circ(c,sx+sw/2-3,sy+16,1.6,"#8ea9b5");circ(c,sx+sw/2+3,sy+16,1.6,"#4c6c7a");
+ rr(c,sx-6,sy+16,18,20,3,"#d2d8d9","#879da3");rr(c,sx+sw-11,sy+16,18,20,3,"#d2d8d9","#879da3");
+ text(c,"VL53L0X · ToF",sx+sw/2,sy+41,{size:10,bold:true,color:"#e4eeee",align:"center"});
+ const sensorPins=["VIN","GND","SCL","SDA","GPIO","XSHUT"];
+ sensorPins.forEach((label,i)=>{const x=holeX(12+i);pin(c,x,holeY(0),i<4,i<4?wireDefs[i].color:null);text(c,label,x,sy+sh-9,{size:label==="XSHUT"?6.4:7.5,align:"center",color:"#e8eef2",bold:true})});
+ // pin callouts for physical header; explicit mapping.
+ rr(c,40,413,293,90,8,"#ffffffde","#c8d6dd");text(c,"GPIO PIN MAP",55,432,{size:11,bold:true,color:"#506575"});
+ const legend=[["1","3V3","#d84242"],["6","GND","#30323a"],["5","GPIO3 SCL","#c38b18"],["3","GPIO2 SDA","#2675b9"]];
+ legend.forEach(([n,l,col],i)=>{let x=57+(i%2)*140,y=454+Math.floor(i/2)*25;circ(c,x,y-4,4,col);text(c,"Pin "+n+" · "+l,x+10,y,{size:11,bold:true,color:"#465765"})});
+ text(c,"A12 – E12",holeX(12)-6,329,{size:8,align:"right",color:"#7c5252"});text(c,"Row A: sensor pins  •  Row E: jumper wires (same columns)",768,517,{size:12,bold:true,align:"center",color:"#526a78"});
+}
+function drawBench(){
+ const c=prepareDiagram("bench");background(c,1120,420);
+ // Cable paths (laid beneath modules), labels denote physical interfaces.
+ const wire2=(pts,col)=>{line(c,pts,"#eff4f7",8);line(c,pts,col,4)};
+ // HDMI port on the edge of Pi to HDMI connector of display.
+ wire2([[465,258],[465,294],[267,294],[267,242]],"#537b9c");
+ text(c,"micro-HDMI → HDMI",358,283,{size:12,align:"center",bold:true,color:"#456383"});
+ // USB mic and speaker enter separate Pi USB ports, represented as direct leads.
+ wire2([[616,168],[670,168],[670,83],[790,83]],"#376d82");
+ wire2([[616,207],[697,207],[697,321],[790,321]],"#376d82");
+ text(c,"USB audio input",717,71,{size:11,align:"center",bold:true,color:"#376d82"});
+ text(c,"USB audio output",728,310,{size:11,align:"center",bold:true,color:"#376d82"});
+ // Four independent I2C lines to breadboard.
+ const cols=["#d84242","#30323a","#c38b18","#2675b9"],pinNums=[1,6,5,3];
+ cols.forEach((col,i)=>{const n=pinNums[i],ix=Math.floor((n-1)/2),iy=(n-1)%2,px=393+(15+10.5*ix)*228/300,py=118+(20+14*iy)*149/196;
+ wire2([[px,py],[px,97+i*5],[722+i*4,97+i*5],[722+i*4,195+i*6],[836+i*9,195+i*6]],col)});
+ text(c,"3.3 V · GND · SCL · SDA",592,94,{size:11,align:"center",bold:true,color:"#7b6025"});
+ // Separate 5 V adapters and their cables.
+ wire2([[163,348],[163,276]],"#8b7962");wire2([[440,350],[440,304],[420,304],[420,258]],"#8b7962");
+ // LCD
+ rr(c,78,78,197,197,15,"#879aa2","#687d85");circ(c,176,176,87,"#1b2b35","#3f535e",3);
+ rr(c,145,139,18,35,9,"#b3fff0");rr(c,189,139,18,35,9,"#b3fff0");line(c,[[159,194],[171,203],[184,194]],"#b3fff0",3);rr(c,260,218,15,24,3,"#abb9bf");rr(c,153,267,20,9,2,"#b4c0c5");text(c,"Round HDMI display",176,60,{size:14,align:"center",bold:true});text(c,"5-inch digital face",176,316,{size:11,align:"center",color:"#566673"});
+ // Pi
+ piBoard(c,393,118,228,149);
+ text(c,"Raspberry Pi 4",508,113,{size:14,align:"center",bold:true});text(c,"Kiosk browser + sensor control",508,321,{size:12,align:"center",color:"#506575"});
+ // adapters
+ for(const [x,label] of [[123,"LCD 5 V"],[403,"Pi 5 V / 3 A"]]){rr(c,x,350,82,38,7,"#3c4650","#18242e");rr(c,x+34,344,14,8,2,"#9da9af");text(c,label,x+41,402,{size:12,align:"center",bold:true,color:"#53616c"})}
+ // sensor mini breadboard
+ miniBoard(c,815,173,195,91);sensorMini(c,862,165,88,47);
+ text(c,"ToF sensor + breadboard",911,156,{size:13,align:"center",bold:true});
+ // audio peripherals
+ microphone(c,791,67,113,30);text(c,"USB microphone",937,87,{size:13,bold:true});
+ rr(c,790,286,82,69,10,"#293942","#192a32");speaker(c,831,320,26);text(c,"Active USB speaker",887,321,{size:13,bold:true});
+ text(c,"Built-in amplifier",887,338,{size:11,color:"#5c6c77"});
+}
+
+function frame(now){
+ if(!lastTime)lastTime=now;const dt=Math.min(.15,(now-lastTime)/1000);lastTime=now;
+ if(animating){let next=distance+Math.sign(target-distance)*Math.min(Math.abs(target-distance),dt*65);setDistance(next);if(Math.abs(distance-target)<.1)animating=false}
+ sampleTime+=dt;while(sampleTime>=.1){sampleTime-=.1;sensorSample()}
+ if(state==="SPEAKING"&&now>=speakingUntil){speakingUntil=0;setState("READY")}
+ if(page==="demo")drawScene(now);
+ requestAnimationFrame(frame);
+}
+drawScene(0);drawInside();drawBreadboard();drawBench();checkAI();requestAnimationFrame(frame);
+</script></body></html>
