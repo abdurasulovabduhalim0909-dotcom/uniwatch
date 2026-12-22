@@ -108,7 +108,7 @@ const TT_DAYS=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Su
 const TT_DATE_RE=/\b(20\d{2}-\d{2}-\d{2})\b/;
 const TT_GROUP_WORDS={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10};
 function normalizeGroupCodes(value){
- return String(value||"").replace(/\bb[\s.]*s[\s.-]*(?:26|2[\s.-]+6|two[\s.-]+six|twenty[\s.-]+six|two[\s-]+hundred(?:[\s-]+and)?[\s-]+sixty)[\s.\-–—]*(?:(?:minus|dash|hyphen)[\s.-]+)?(10|[1-9]|one|two|three|four|five|six|seven|eight|nine|ten)\b/gi,(_,n)=>"BS26-"+(TT_GROUP_WORDS[n.toLowerCase()]||n));
+ return String(value||"").replace(/\bb[\s.]*s[\s.-]*(?:26|2[\s.-]+6|two[\s.-]+six|twenty[\s.-]+six|two[\s-]+hundred(?:[\s-]+and)?[\s-]+sixty)[\s.\-‐‑‒–—−]*(?:(?:minus|dash|hyphen)[\s.\-‐‑‒–—−]*)?(10|[1-9]|one|two|three|four|five|six|seven|eight|nine|ten)\b/gi,(_,n)=>"BS26-"+(TT_GROUP_WORDS[n.toLowerCase()]||n));
 }
 function ttGroup(q){
  const m=normalizeGroupCodes(q).match(/\bBS26-(10|[1-9])\b/i)
@@ -272,6 +272,10 @@ const GREETING="Hey there! I’m Tashi, your TashTech University assistant. Grea
 function setState(s,text){state=s;$("stateBadge").textContent=s;$("stateBadge").classList.toggle("active",s!=="STANDBY");$("talkLabel").textContent=s==="STANDBY"?"Standby":s==="SPEAKING"?"Speaking":s==="THINKING"?"Thinking":s==="LISTENING"?"Listening":"Ready";$("wave").classList.toggle("go",s==="SPEAKING"||s==="LISTENING");$("stateBadge").classList.toggle("thinking",s==="THINKING");$("ask").disabled=s!=="READY";$("mic").disabled=(s!=="READY"&&s!=="LISTENING")||!Recognition||!HOSTED;$("mic").textContent=s==="LISTENING"?"Done":"Mic";$("mic").title=s==="LISTENING"?"Finish recording":"Speak your question in English";$("mic").setAttribute("aria-label",$("mic").title);if(text!==undefined)$("speechText").textContent=text}
 let activeUtterance=null;
 function spokenText(value){return String(value||"").replace(/\b(?:tash[\s-]*tech|tosh[\s-]*tech)\b/gi,"TashTech")}
+// Official group codes are kept internally; user-facing text never contains the separator.
+function displayGroupCodes(value){
+ return normalizeGroupCodes(value).replace(/\bBS26-(10|[1-9])\b/gi,(_,n)=>"BS26"+n);
+}
 function speechPronunciation(value){
  const numbers=["","one","two","three","four","five","six","seven","eight","nine","ten"];
  return normalizeGroupCodes(spokenText(value)).replace(/\bBS26-(10|[1-9])\b/gi,(_,n)=>"B S two six "+numbers[Number(n)]);
@@ -295,7 +299,7 @@ if('speechSynthesis' in window)window.speechSynthesis.getVoices();
 
 function stopVoice(){token++;activeUtterance=null;try{if("speechSynthesis" in window)window.speechSynthesis.cancel()}catch(e){}}
 function speak(message){
- stopVoice();message=spokenText(message);const id=token;setState("SPEAKING",message);
+ stopVoice();message=displayGroupCodes(spokenText(message));const id=token;setState("SPEAKING",message);
  const seconds=Math.max(2.2,Math.min(45,message.split(/\s+/).length/2.5));speakingUntil=performance.now()+seconds*1000;
  if(!$("audio").checked||!("speechSynthesis" in window)||!("SpeechSynthesisUtterance" in window))return;
  const synth=window.speechSynthesis;
@@ -327,7 +331,7 @@ function speak(message){
  function next(){
   if(id!==token||state!=="SPEAKING")return;
   if(i>=parts.length){activeUtterance=null;speakingUntil=0;setState("READY");return}
-  const part=parts[i++],u=new SpeechSynthesisUtterance(part);activeUtterance=u;
+  const part=speechPronunciation(parts[i++]),u=new SpeechSynthesisUtterance(part);activeUtterance=u;
   const voice=preferredVoice(synth);u.lang=voice?voice.lang:'en-US';if(voice)u.voice=voice;
   const cheerful=/^(hey|hello|hi|wow|great|awesome|welcome|absolutely|sure|thanks|good morning)\b/i.test(part)||/!/.test(part);
   const gentle=/\b(sorry|unfortunately|technical trouble)\b/i.test(part);
@@ -735,5 +739,6 @@ function frame(now){
 }
 drawScene(0);drawInside();drawBreadboard();drawBench();checkAI();requestAnimationFrame(frame);
 </script></body></html>
+
 
 
