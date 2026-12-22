@@ -9,7 +9,6 @@
 
 [hidden]{display:none!important}.zoom-toolbar{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:9px 18px;background:#f9fafb;border-bottom:1px solid var(--line)}.zoom-help{font-size:12px;color:var(--muted)}.zoom-buttons{display:flex;align-items:center;gap:6px}.zoom-btn{border:1px solid #d3dbe0;border-radius:7px;background:white;color:#34434d;font-size:17px;line-height:1;min-width:33px;height:31px;display:grid;place-items:center;font-weight:650}.zoom-btn:hover{background:#e8edf0}.zoom-btn:disabled{opacity:.45}.zoom-buttons output{min-width:50px;text-align:center;color:#475765;font-weight:650;font-size:13px;font-variant-numeric:tabular-nums}.reset-zoom{font-size:12px;padding:0 11px}.zoom-viewport{width:100%;aspect-ratio:var(--aspect);overflow:auto;position:relative;overscroll-behavior:contain;scrollbar-color:#9baeb8 #e4e9eb;touch-action:none}.zoom-viewport canvas{width:100%;height:auto;max-width:none;display:block;touch-action:none}.zoom-viewport.zoomed{cursor:grab}.zoom-viewport.panning{cursor:grabbing}.focus-component{cursor:pointer;transition:border .15s,background .15s}.focus-component:hover,.focus-component:focus-visible{border-color:#d5a14b;background:#fff9ed}.focus-component:focus-visible{outline:2px solid #b87b20}.mic-btn{font-size:12px;padding:8px 10px}.state.thinking{background:#e6eef9;color:#315d8b}.ai-ok{color:#167d69;font-weight:650}.ai-error{color:#a66e16;font-weight:650}@media(max-width:500px){.zoom-toolbar{padding:7px 10px}.zoom-help{font-size:10px}.zoom-btn{min-width:28px;height:29px}.zoom-buttons output{min-width:40px;font-size:11px}}
 
-.speech-options{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:7px 0;color:var(--muted);font-size:12px}.speech-options select{font:inherit;color:var(--ink);background:var(--paper);padding:5px 8px;border:1px solid var(--line);border-radius:6px;max-width:132px}.speech-options select:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 </style>
 </head>
 <body><main>
@@ -34,7 +33,6 @@
  <div class="division"></div><h3 style="font-size:16px">Tashi's response</h3>
  <div class="dialogue" aria-live="polite"><strong id="talkLabel">Standby</strong><div id="speechText">Waiting for a visitor to approach.</div><div class="talking" id="wave"><i></i><i></i><i></i><i></i><i></i></div></div>
  <label class="voice"><input type="checkbox" id="audio" checked> Play spoken voice (browser TTS)</label>
- <div class="speech-options"><label for="speechLanguage">Microphone language</label><select id="speechLanguage" aria-label="Microphone language"><option value="en-US">English</option><option value="uz-UZ">Oʻzbekcha</option><option value="ru-RU">Русский</option></select></div>
  <p class="small" id="heardQuestion" style="overflow-wrap:anywhere;margin:3px 0 7px" hidden></p>
  <div class="question"><input id="question" type="text" placeholder="Ask Tashi anything…" aria-label="Ask Tashi" maxlength="1500"><button id="mic" class="btn mic-btn" title="Speak your question" aria-label="Speak your question" disabled>Mic</button><button id="ask" class="btn main" disabled>Ask</button></div>
  <p class="small" style="margin:9px 0 0"><span id="aiStatus">Live AI · checking connection</span></p>
@@ -90,7 +88,105 @@ const HOSTED=location.origin===ALLOWED_ORIGIN;
 let pendingRequest=null,micRecognition=null;
 // One visitor's conversation stays in page memory. Never save it to shared storage.
 const MEMORY_LIMIT=8, MEMORY_IDLE=15*60*1000;
-let conversation=[],lastConversationActivity=0,serverMemory=null;
+let conversation=[],lastConversationActivity=0,serverMemory=null,serverTimetable=false;
+// TashTech timetable: deterministic, date-checked answers. Shared by Worker and simulator.
+const TT_SOURCE = "https://tashtech.edupage.org/timetable/";
+const TT_SNAPSHOT = {
+  validFrom:"2026-12-19", validThrough:"2026-12-26",
+  groups:Object.fromEntries(Array.from({length:10},(_,i)=>["BS26-"+(i+1),[
+    [[2,0,0],[3,0,0],[4,1,1]],
+    [[2,3,3],[3,3,3],[4,2,2]],
+    [[2,1,1],[3,5,2],[4,4,4]],
+    [[2,7,[0,0,8,8,8,8,0,0,8,8][i]],[3,6,[5,5,5,9,9,9,9,5,5,9][i]],[4,6,[5,5,5,9,9,9,9,5,5,9][i]]],
+    [[2,8,[0,8,8,0,8,8,8,8,0,8][i]],[3,4,6],[4,9,7]],[],[]
+  ]])),
+  periods:["8:00–9:20","9:30–10:50","11:00–12:20","13:20–14:40","14:50–16:10"],
+  subjects:["Mathematics I","Modern History of Uzbekistan","Computer Science Project","Linear Algebra","Introduction to Engineering","Foundation of Computer Science","English for Engineering I","Mathematics I (practice)","Linear Algebra (practice)","Tutor's Hour"],
+  teachers:["N. Georgis","V. Kholov","R. Khajiev","T. Georgis","Kh. Ibrokhimjon","E. Tsoy","B. Mohammad Reza","AS","O. Mirzahmedov","D. Florence"],
+  allOnline:true
+};
+const TT_DAYS=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+const TT_DATE_RE=/\b(20\d{2}-\d{2}-\d{2})\b/;
+function ttGroup(q){
+ const words={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10};
+ const m=String(q).match(/\bb[\s.]*s[\s.-]*(?:26|twenty[ -]six)[\s.-]*(10|[1-9]|one|two|three|four|five|six|seven|eight|nine|ten)\b/i)
+  ||String(q).match(/\b(?:group|class|section)\s*(?:number\s*)?(10|[1-9]|one|two|three|four|five|six|seven|eight|nine|ten)\b/i);
+ return m?"BS26-"+(words[m[1].toLowerCase()]||m[1]):null;
+}
+function ttToday(now=Date.now()){
+ const d=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Tashkent",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date(now));
+ const p=Object.fromEntries(d.map(x=>[x.type,x.value]));return p.year+"-"+p.month+"-"+p.day;
+}
+function ttShift(date,n){const d=new Date(date+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}
+function ttWeekday(date){return (new Date(date+"T00:00:00Z").getUTCDay()+6)%7;}
+function ttDay(q,snapshot,today){
+ let text=String(q).toLowerCase();
+ const explicit=text.match(TT_DATE_RE)?.[1];if(explicit&&Number.isFinite(Date.parse(explicit))&&new Date(explicit).toISOString().slice(0,10)===explicit)return explicit;
+ if(/\bday after tomorrow\b/.test(text))return ttShift(today,2);
+ if(/\btomorrow\b/.test(text))return ttShift(today,1);
+ if(/\byesterday\b/.test(text))return ttShift(today,-1);
+ if(/\btoday\b/.test(text))return today;
+ const n=TT_DAYS.findIndex(d=>new RegExp("\\b"+d.toLowerCase()+"\\b").test(text));
+ if(n!==-1){
+   if(/\bnext\s+(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/.test(text))
+     return ttShift(today,(n-ttWeekday(today)+7)%7||7);
+   if(/\blast\s+(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/.test(text))
+     return ttShift(today,-((ttWeekday(today)-n+7)%7||7));
+   // Bare weekday refers to the currently published timetable, not an unannounced future week.
+   return ttShift(snapshot.validFrom,(n-ttWeekday(snapshot.validFrom)+7)%7);
+ }
+ return null;
+}
+function ttPlan(q,history,snapshot=TT_SNAPSHOT,now=Date.now()){
+ const text=String(q).trim(),prior=history?.at(-1)?.resolvedQuestion||"";
+ const prev=/^TashTech timetable(?:\s|$)/i.test(prior);
+ const lastGroup=prev?ttGroup(prior):null;
+ const earlierGroup=[...(history||[])].reverse().map(h=>ttGroup(h.resolvedQuestion||h.question||"")).find(Boolean)||null;
+ const explicitGroup=ttGroup(text),today=ttToday(now),day=ttDay(text,snapshot,today);
+ const noOther=/\b(?:harvard|oxford|cambridge|stanford|wiut|westminster|mit|other university)\b/i.test(text);
+ const timeline=/\b(?:timetable|time table|schedule|class schedule|lessons?|lectures?|classes|subjects?|periods?)\b/i.test(text);
+ const schoolIntent=/\b(?:my|our|we have|i have|do i have|do we have|group|start|finish|end|first|last|next)\b/i.test(text);
+ const standalone=/^(?:(?:and|what about|how about|on|for|actually|i mean|it's|it is|my group is|i am in|i'm in)\s+)*(?:today|tomorrow|yesterday|day after tomorrow|(?:next |last )?(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)|b[\s.]*s[\s.-]*(?:26|twenty[ -]six)[\s.-]*(?:10|[1-9]|one|two|three|four|five|six|seven|eight|nine|ten)|(?:group|class|section)\s*(?:number\s*)?(?:10|[1-9]|one|two|three|four|five|six|seven|eight|nine|ten))[?.! ]*$/i.test(text);
+ const unrelated=/\b(?:flight|bus|train|appointment|weather|movie|football|exam schedule|exam timetable|admission|scholarship|tuition|programming classes|what is a class)\b/i.test(text);
+ const followDetail=prev&&/^(?:(?:and |what about |how about )?(?:what time|when|where|who teaches|who is the teacher|is it online|are they online|first class|last class|how many classes|next class|what's next))(?:\b|$)/i.test(text);
+ const groupOnly=explicitGroup&&standalone;
+ if(noOther||unrelated||(!((timeline&&(schoolIntent||!!day||!!explicitGroup||/timetable|time table/i.test(text)))||(prev&&(standalone||followDetail))||groupOnly)))return null;
+ const group=explicitGroup||lastGroup||earlierGroup;
+ const priorDate=prev?prior.match(TT_DATE_RE)?.[1]:null;
+ const date=day||(prev&&(standalone||followDetail||explicitGroup)?priorDate:null)||today;
+ const resolved="TashTech timetable "+(group||"group unknown")+" "+date;
+ const heading=group+" on "+TT_DAYS[ttWeekday(date)];
+ return {group,date,resolved,today,answer:null,heading,question:text};
+}
+function ttAnswer(q,history,snapshot=TT_SNAPSHOT,now=Date.now()){
+ const p=ttPlan(q,history,snapshot,now);if(!p)return null;
+ const {group,date,resolved,today,heading}=p;
+ const source={title:"TashTech official EduPage timetable",url:TT_SOURCE};
+ const result=answer=>({answer,resolved,sources:[source]});
+ if(/\b(?:next week|following week|last week)\b/i.test(q))
+  return result("I can only verify the currently published timetable. Please choose a date within "+snapshot.validFrom+" to "+snapshot.validThrough+", or check EduPage for the next timetable.");
+ if(date<snapshot.validFrom||date>snapshot.validThrough||today>snapshot.validThrough)
+  return result("I don't have a verified timetable for that date. The latest published schedule I have covers "+snapshot.validFrom+" to "+snapshot.validThrough+". Please check the official EduPage timetable for updates.");
+ if(!group)return result("Which group are you in, BS26-1 through BS26-10? I'll check your timetable for "+TT_DAYS[ttWeekday(date)]+".");
+ if(!Object.hasOwn(snapshot.groups,group))return result("I couldn't find that group in the published timetable. Please confirm your group number, or check the official EduPage timetable.");
+ let lessons=(snapshot.groups[group][ttWeekday(date)]||[]).slice().sort((a,b)=>a[0]-b[0]);
+ const label=heading+" ("+date.slice(8)+" "+new Date(date+"T00:00:00Z").toLocaleDateString("en-US",{month:"short",timeZone:"UTC"})+")";
+ if(!lessons.length)return result("There are no classes listed for "+label+" in the published EduPage timetable.");
+ const teacher=/\b(?:who teaches|teacher|lecturer|professor)\b/i.test(q);
+ const first=/\bfirst (?:class|lesson|lecture|period)\b|\b(?:when|what time)\b.*\b(?:start|begin)\b/i.test(q);
+ const last=/\blast (?:class|lesson|lecture|period)\b|\b(?:when|what time)\b.*\b(?:finish|end)\b/i.test(q);
+ if(first)lessons=lessons.slice(0,1);else if(last)lessons=lessons.slice(-1);
+ if(/\bnext (?:class|lesson|lecture)\b/i.test(q)&&date===today){
+  const hm=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Tashkent",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date(now));
+  const [h,m]=hm.split(":").map(Number);const mins=h*60+m;
+  lessons=lessons.filter(l=>{const [a,b]=snapshot.periods[l[0]-1].split(/[–-]/)[0].trim().split(":").map(Number);return a*60+b>mins;}).slice(0,1);
+  if(!lessons.length)return result("There are no more classes scheduled to start today for "+group+" in the published timetable.");
+ }
+ const askRoom=/\b(?:room|where|online|location)\b/i.test(q);
+ const pieces=lessons.map(([period,subject,t,r])=>snapshot.periods[period-1]+" "+snapshot.subjects[subject]+(teacher&&snapshot.teachers?.[t]?" with "+snapshot.teachers[t]:"")+(askRoom&&!snapshot.allOnline&&snapshot.rooms?.[r]?" ("+snapshot.rooms[r]+")":""));
+ return result(label+": "+pieces.join("; ")+". "+(snapshot.allOnline?"All listed lessons are online.":askRoom?"":"See EduPage for room details."));
+}
+
 const resetWords=/^(?:start (?:over|again)|new conversation|reset (?:chat|conversation)|clear (?:chat|conversation)|forget (?:our |the )?(?:chat|conversation)|yangi suhbat|suhbatni tozala|начать заново|новый разговор)[.!? ]*$/i;
 function clearConversation(){conversation=[];lastConversationActivity=0;const heard=$("heardQuestion");if(heard){heard.hidden=true;heard.textContent=""}}
 function conversationSnapshot(){
@@ -167,11 +263,11 @@ function setAIStatus(message,ok=false){$("aiStatus").textContent=message;$("aiSt
 $("hostingNote").hidden=HOSTED;
 async function checkAI(){
  if(!HOSTED){setAIStatus("AI · GitHub Pages hosting required");return}
- try{const response=await fetch(API,{method:"GET",cache:"no-store"});if(!response.ok)throw new Error("offline");const data=await response.json();if(!data.ai)throw new Error("AI binding unavailable");serverMemory=data.conversationMemory===true;setAIStatus("Live AI · connected to UniWatch",true)}
+ try{const response=await fetch(API,{method:"GET",cache:"no-store"});if(!response.ok)throw new Error("offline");const data=await response.json();if(!data.ai)throw new Error("AI binding unavailable");serverMemory=data.conversationMemory===true;serverTimetable=data.liveTimetable===true;setAIStatus("Live AI · connected to UniWatch",true)}
  catch{setAIStatus("Live AI · connection unavailable")}
 }
 const GREETING="Hey there! I’m Tashi, your TashTech University assistant. Great to see you! How can I help you today?";
-function setState(s,text){state=s;$("stateBadge").textContent=s;$("stateBadge").classList.toggle("active",s!=="STANDBY");$("talkLabel").textContent=s==="STANDBY"?"Standby":s==="SPEAKING"?"Speaking":s==="THINKING"?"Thinking":s==="LISTENING"?"Listening":"Ready";$("wave").classList.toggle("go",s==="SPEAKING"||s==="LISTENING");$("stateBadge").classList.toggle("thinking",s==="THINKING");$("ask").disabled=s!=="READY";$("mic").disabled=s!=="READY"||!Recognition||!HOSTED;if(text!==undefined)$("speechText").textContent=text}
+function setState(s,text){state=s;$("stateBadge").textContent=s;$("stateBadge").classList.toggle("active",s!=="STANDBY");$("talkLabel").textContent=s==="STANDBY"?"Standby":s==="SPEAKING"?"Speaking":s==="THINKING"?"Thinking":s==="LISTENING"?"Listening":"Ready";$("wave").classList.toggle("go",s==="SPEAKING"||s==="LISTENING");$("stateBadge").classList.toggle("thinking",s==="THINKING");$("ask").disabled=s!=="READY";$("mic").disabled=(s!=="READY"&&s!=="LISTENING")||!Recognition||!HOSTED;$("mic").textContent=s==="LISTENING"?"Done":"Mic";$("mic").title=s==="LISTENING"?"Finish recording":"Speak your question in English";$("mic").setAttribute("aria-label",$("mic").title);if(text!==undefined)$("speechText").textContent=text}
 let activeUtterance=null;
 function spokenText(value){return String(value||"").replace(/\b(?:tash[\s-]*tech|tosh[\s-]*tech)\b/gi,"TashTech")}
 function preferredVoice(synth){
@@ -240,7 +336,7 @@ function speak(message){
  }
  next();
 }
-function cancelPending(){if(pendingRequest){pendingRequest.abort();pendingRequest=null}if(micRecognition){let r=micRecognition;micRecognition=null;try{r.abort()}catch{}}}
+function cancelPending(){if(pendingRequest){pendingRequest.abort();pendingRequest=null}if(micRecognition)stopMicSession(micRecognition)}
 function sensorSample(){if(distance>100){if(!armed||state!=="STANDBY"){cancelPending();stopVoice();clearConversation();armed=true;nearSamples=0;setState("STANDBY","Waiting for a visitor to approach.")}return}if(distance<=80&&armed){nearSamples++;if(nearSamples>=3){armed=false;nearSamples=0;speak(GREETING)}}else if(armed)nearSamples=0}
 function setDistance(d){distance=clamp(d,35,220);$("distance").value=String(Math.round(distance));$("distanceValue").innerHTML=Math.round(distance)+' <small>cm</small>'}
 $("distance").oninput=e=>{animating=false;setDistance(+e.target.value)};
@@ -254,6 +350,9 @@ async function askAI(question){
  if(!HOSTED){setState("READY","Open the simulator from the UniWatch GitHub Pages domain to connect to live AI.");return}
  if(resetWords.test(q)){clearConversation();speak("Of course! I've cleared our previous conversation. What would you like to talk about now?");return}
  const history=conversationSnapshot();
+ // The current verified snapshot also works with the older deployed Worker.
+ const timetable=serverTimetable?null:ttAnswer(q,history);
+ if(timetable){$("question").value="";rememberTurn(q,timetable.answer,{context:{resolvedQuestion:timetable.resolved,scope:"campus"}},timetable.resolved);speak(timetable.answer);return;}
  const submitted=serverMemory!==true?legacyQuestion(q,history):q;
  const controller=new AbortController();pendingRequest=controller;
  setState("THINKING","Thinking…");
@@ -277,13 +376,77 @@ async function askAI(question){
 }
 $("ask").onclick=()=>{const heard=$("heardQuestion");heard.hidden=true;heard.textContent="";askAI($("question").value)};
 $("question").onkeydown=e=>{if(e.key==="Enter")$("ask").click()};
-$("mic").onclick=()=>{
+// Continuous English-only capture: allow natural pauses without dropping earlier phrases.
+const MIC_PAUSE_MS=3000,MIC_INITIAL_MS=12000,MIC_MAX_MS=45000;
+function stopMicSession(session){
+ if(micRecognition!==session)return false;
+ micRecognition=null;
+ clearTimeout(session.quietTimer);clearTimeout(session.limitTimer);clearTimeout(session.initialTimer);clearTimeout(session.restartTimer);
+ const r=session.recognition;session.recognition=null;
+ try{r?.abort()}catch{}
+ return true;
+}
+function captureVoice(){
  if(!Recognition||!HOSTED||state!=="READY")return;
- const recognition=new Recognition();micRecognition=recognition;recognition.lang=$("speechLanguage").value;recognition.interimResults=false;recognition.maxAlternatives=3;
- recognition.onresult=e=>{if(micRecognition!==recognition||armed)return;micRecognition=null;const q=e.results?.[0]?.[0]?.transcript?.trim()||"";setState("READY");if(q){const heard=$("heardQuestion");heard.textContent="Heard: "+q;heard.hidden=false;$("question").value=q;askAI(q)}};
- recognition.onerror=()=>{if(micRecognition===recognition){micRecognition=null;setState("READY","Microphone unavailable. Please type your question.")}};
- recognition.onend=()=>{if(micRecognition===recognition){micRecognition=null;setState("READY","Ready for your question.")}};
- try{setState("LISTENING","Listening…");recognition.start()}catch{micRecognition=null;setState("READY","Microphone unavailable. Please type your question.")}
+ const heard=$("heardQuestion");heard.hidden=true;heard.textContent="";
+ const session={base:"",current:"",recognition:null,quietTimer:0,limitTimer:0,initialTimer:0,restartTimer:0,deadline:0};
+ micRecognition=session;
+ const alive=()=>micRecognition===session&&!armed&&state==="LISTENING";
+ const transcript=()=>[session.base,session.current].filter(Boolean).join(" ").replace(/\s+/g," ").trim();
+ const show=()=>{const t=transcript();if(t){heard.textContent="Heard: "+t;heard.hidden=false;}};
+ function finish(){
+  const q=transcript();if(!stopMicSession(session))return;
+  if(armed)return;
+  setState("READY",q?"Ready for your question.":"I didn't hear a question. Please try again or type it.");
+  if(q){heard.textContent="Heard: "+q;heard.hidden=false;$("question").value=q;askAI(q);}
+ }
+ session.finish=finish;
+ function quiet(){
+  clearTimeout(session.quietTimer);session.deadline=Date.now()+MIC_PAUSE_MS;
+  session.quietTimer=setTimeout(()=>{if(alive())finish()},MIC_PAUSE_MS);
+ }
+ function fail(){
+  if(!stopMicSession(session)||armed)return;
+  const q=transcript();if(q)$("question").value=q;
+  setState("READY","Microphone unavailable. Please type your question.");
+ }
+ function start(){
+  if(!alive())return;
+  if(session.deadline&&Date.now()>=session.deadline){finish();return;}
+  const r=new Recognition();session.recognition=r;
+  r.lang="en-US";r.continuous=true;r.interimResults=true;r.maxAlternatives=1;
+  r.onspeechstart=()=>{if(!alive()||session.recognition!==r)return;clearTimeout(session.initialTimer);clearTimeout(session.quietTimer);session.deadline=0;};
+  r.onspeechend=()=>{if(alive()&&session.recognition===r)quiet();};
+  r.onresult=e=>{
+   if(!alive()||session.recognition!==r)return;
+   const parts=[];for(let i=0;i<e.results.length;i++){const v=e.results[i]?.[0]?.transcript?.trim();if(v)parts.push(v);}
+   const updated=parts.join(" ");
+   if(updated!==session.current){session.current=updated;show();clearTimeout(session.initialTimer);quiet();}
+  };
+  r.onerror=e=>{
+   if(!alive()||session.recognition!==r)return;
+   if(e.error==="no-speech")return; // onend may restart within the pause window
+   if(e.error==="aborted")return;
+   if(transcript()&&!["not-allowed","service-not-allowed","audio-capture"].includes(e.error))finish();
+   else fail();
+  };
+  r.onend=()=>{
+   if(!alive()||session.recognition!==r)return;
+   session.recognition=null;
+   if(session.current){session.base=transcript();session.current="";show();if(!session.deadline)quiet();}
+   if(session.deadline&&Date.now()>=session.deadline){finish();return;}
+   session.restartTimer=setTimeout(start,180);
+  };
+  try{r.start()}catch{fail();}
+ }
+ setState("LISTENING","Listening… take your time. Click Done when finished.");
+ session.initialTimer=setTimeout(()=>{if(alive()&&!transcript())finish()},MIC_INITIAL_MS);
+ session.limitTimer=setTimeout(()=>{if(alive())finish()},MIC_MAX_MS);
+ start();
+}
+$("mic").onclick=()=>{
+ if(state==="LISTENING"&&micRecognition){micRecognition.finish();return;}
+ captureVoice();
 };
 const scene=$("scene");
 function pointerDistance(e){const r=scene.getBoundingClientRect(),x=(e.clientX-r.left)*1000/r.width;return (x-420)/2.1}
@@ -543,3 +706,4 @@ function frame(now){
 }
 drawScene(0);drawInside();drawBreadboard();drawBench();checkAI();requestAnimationFrame(frame);
 </script></body></html>
+
