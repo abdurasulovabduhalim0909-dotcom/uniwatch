@@ -33,7 +33,6 @@
  <div class="division"></div><h3 style="font-size:16px">Tashi's response</h3>
  <div class="dialogue" aria-live="polite"><strong id="talkLabel">Standby</strong><div id="speechText">Waiting for a visitor to approach.</div><div class="talking" id="wave"><i></i><i></i><i></i><i></i><i></i></div></div>
  <label class="voice"><input type="checkbox" id="audio" checked> Play spoken voice (browser TTS)</label>
- <p class="small" id="heardQuestion" style="overflow-wrap:anywhere;margin:3px 0 7px" hidden></p>
  <div class="question"><input id="question" type="text" placeholder="Ask Tashi anything…" aria-label="Ask Tashi" maxlength="1500"><button id="mic" class="btn mic-btn" title="Speak your question" aria-label="Speak your question" disabled>Mic</button><button id="ask" class="btn main" disabled>Ask</button></div>
  <p class="small" style="margin:9px 0 0"><span id="aiStatus">Live AI · checking connection</span></p>
  <div class="callout warn" id="hostingNote" hidden>Live AI needs this page to run on the original UniWatch GitHub Pages domain. Upload this HTML file to the same repository and open it through GitHub Pages. The hardware simulation itself works locally.</div>
@@ -107,11 +106,14 @@ const TT_SNAPSHOT = {
 };
 const TT_DAYS=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
 const TT_DATE_RE=/\b(20\d{2}-\d{2}-\d{2})\b/;
+const TT_GROUP_WORDS={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10};
+function normalizeGroupCodes(value){
+ return String(value||"").replace(/\bb[\s.]*s[\s.-]*(?:26|2[\s.-]+6|two[\s.-]+six|twenty[\s.-]+six|two[\s-]+hundred(?:[\s-]+and)?[\s-]+sixty)[\s.\-–—]*(?:(?:minus|dash|hyphen)[\s.-]+)?(10|[1-9]|one|two|three|four|five|six|seven|eight|nine|ten)\b/gi,(_,n)=>"BS26-"+(TT_GROUP_WORDS[n.toLowerCase()]||n));
+}
 function ttGroup(q){
- const words={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10};
- const m=String(q).match(/\bb[\s.]*s[\s.-]*(?:26|twenty[ -]six)[\s.-]*(10|[1-9]|one|two|three|four|five|six|seven|eight|nine|ten)\b/i)
+ const m=normalizeGroupCodes(q).match(/\bBS26-(10|[1-9])\b/i)
   ||String(q).match(/\b(?:group|class|section)\s*(?:number\s*)?(10|[1-9]|one|two|three|four|five|six|seven|eight|nine|ten)\b/i);
- return m?"BS26-"+(words[m[1].toLowerCase()]||m[1]):null;
+ return m?"BS26-"+(TT_GROUP_WORDS[m[1].toLowerCase()]||m[1]):null;
 }
 function ttToday(now=Date.now()){
  const d=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Tashkent",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date(now));
@@ -138,7 +140,7 @@ function ttDay(q,snapshot,today){
  return null;
 }
 function ttPlan(q,history,snapshot=TT_SNAPSHOT,now=Date.now()){
- const text=String(q).trim(),prior=history?.at(-1)?.resolvedQuestion||"";
+ const text=normalizeGroupCodes(q).trim(),prior=history?.at(-1)?.resolvedQuestion||"";
  const prev=/^TashTech timetable(?:\s|$)/i.test(prior);
  const lastGroup=prev?ttGroup(prior):null;
  const earlierGroup=[...(history||[])].reverse().map(h=>ttGroup(h.resolvedQuestion||h.question||"")).find(Boolean)||null;
@@ -146,7 +148,7 @@ function ttPlan(q,history,snapshot=TT_SNAPSHOT,now=Date.now()){
  const noOther=/\b(?:harvard|oxford|cambridge|stanford|wiut|westminster|mit|other university)\b/i.test(text);
  const timeline=/\b(?:timetable|time table|schedule|class schedule|lessons?|lectures?|classes|subjects?|periods?)\b/i.test(text);
  const schoolIntent=/\b(?:my|our|we have|i have|do i have|do we have|group|start|finish|end|first|last|next)\b/i.test(text);
- const standalone=/^(?:(?:and|what about|how about|on|for|actually|i mean|it's|it is|my group is|i am in|i'm in)\s+)*(?:today|tomorrow|yesterday|day after tomorrow|(?:next |last )?(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)|b[\s.]*s[\s.-]*(?:26|twenty[ -]six)[\s.-]*(?:10|[1-9]|one|two|three|four|five|six|seven|eight|nine|ten)|(?:group|class|section)\s*(?:number\s*)?(?:10|[1-9]|one|two|three|four|five|six|seven|eight|nine|ten))[?.! ]*$/i.test(text);
+ const standalone=/^(?:(?:and|what about|how about|on|for|actually|i mean|it's|it is|my group is|my class is|i am in|i'm in|i am from|i'm from|i study in)\s+)*(?:today|tomorrow|yesterday|day after tomorrow|(?:next |last )?(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)|b[\s.]*s[\s.-]*(?:26|twenty[ -]six)[\s.-]*(?:10|[1-9]|one|two|three|four|five|six|seven|eight|nine|ten)|(?:group|class|section)\s*(?:number\s*)?(?:10|[1-9]|one|two|three|four|five|six|seven|eight|nine|ten))[?.! ]*$/i.test(text);
  const unrelated=/\b(?:flight|bus|train|appointment|weather|movie|football|exam schedule|exam timetable|admission|scholarship|tuition|programming classes|what is a class)\b/i.test(text);
  const followDetail=prev&&/^(?:(?:and |what about |how about )?(?:what time|when|where|who teaches|who is the teacher|is it online|are they online|first class|last class|how many classes|next class|what's next))(?:\b|$)/i.test(text);
  const groupOnly=explicitGroup&&standalone;
@@ -188,7 +190,7 @@ function ttAnswer(q,history,snapshot=TT_SNAPSHOT,now=Date.now()){
 }
 
 const resetWords=/^(?:start (?:over|again)|new conversation|reset (?:chat|conversation)|clear (?:chat|conversation)|forget (?:our |the )?(?:chat|conversation)|yangi suhbat|suhbatni tozala|начать заново|новый разговор)[.!? ]*$/i;
-function clearConversation(){conversation=[];lastConversationActivity=0;const heard=$("heardQuestion");if(heard){heard.hidden=true;heard.textContent=""}}
+function clearConversation(){conversation=[];lastConversationActivity=0}
 function conversationSnapshot(){
  if(lastConversationActivity&&Date.now()-lastConversationActivity>MEMORY_IDLE)clearConversation();
  return conversation.slice(-MEMORY_LIMIT).map(turn=>({...turn}));
@@ -205,7 +207,7 @@ function rememberTurn(question,answer,data,resolved){
  lastConversationActivity=Date.now();
 }
 function cleanTranscript(q){
- return String(q||"").trim().replace(/[‘’ʻʼ]/g,"'")
+ return normalizeGroupCodes(q).trim().replace(/[‘’ʻʼ]/g,"'")
   .replace(/\b(?:i[ .-]+e[ .-]+l[ .-]+t[ .-]+s|i[ .-]+l[ .-]+t[ .-]+s|ilts|ielts|ayelts)\b/gi,"IELTS")
   .replace(/\b(?:s[ .-]+a[ .-]+t)\b/gi,"SAT")
   .replace(/\b(?:nechchi|nechci|nechch(i|a)|nechi)\b/gi,"necha")
@@ -270,6 +272,10 @@ const GREETING="Hey there! I’m Tashi, your TashTech University assistant. Grea
 function setState(s,text){state=s;$("stateBadge").textContent=s;$("stateBadge").classList.toggle("active",s!=="STANDBY");$("talkLabel").textContent=s==="STANDBY"?"Standby":s==="SPEAKING"?"Speaking":s==="THINKING"?"Thinking":s==="LISTENING"?"Listening":"Ready";$("wave").classList.toggle("go",s==="SPEAKING"||s==="LISTENING");$("stateBadge").classList.toggle("thinking",s==="THINKING");$("ask").disabled=s!=="READY";$("mic").disabled=(s!=="READY"&&s!=="LISTENING")||!Recognition||!HOSTED;$("mic").textContent=s==="LISTENING"?"Done":"Mic";$("mic").title=s==="LISTENING"?"Finish recording":"Speak your question in English";$("mic").setAttribute("aria-label",$("mic").title);if(text!==undefined)$("speechText").textContent=text}
 let activeUtterance=null;
 function spokenText(value){return String(value||"").replace(/\b(?:tash[\s-]*tech|tosh[\s-]*tech)\b/gi,"TashTech")}
+function speechPronunciation(value){
+ const numbers=["","one","two","three","four","five","six","seven","eight","nine","ten"];
+ return normalizeGroupCodes(spokenText(value)).replace(/\bBS26-(10|[1-9])\b/gi,(_,n)=>"B S two six "+numbers[Number(n)]);
+}
 function preferredVoice(synth){
  const voices=synth.getVoices().filter(v=>/^en(?:-|_)/i.test(v.lang));
  function score(v){
@@ -293,7 +299,7 @@ function speak(message){
  const seconds=Math.max(2.2,Math.min(45,message.split(/\s+/).length/2.5));speakingUntil=performance.now()+seconds*1000;
  if(!$("audio").checked||!("speechSynthesis" in window)||!("SpeechSynthesisUtterance" in window))return;
  const synth=window.speechSynthesis;
- const spoken=spokenText(message).replace(/https?:\/\/[^\s]+/gi,'').replace(/[*_#`]/g,'').replace(/\s+/g,' ').trim();
+ const spoken=speechPronunciation(message).replace(/https?:\/\/[^\s]+/gi,'').replace(/[*_#`]/g,'').replace(/\s+/g,' ').trim();
  if(!spoken)return;
  // Keep short sentences together so the voice can use its own intonation.
  const sentences=spoken.match(/[^.!?]+(?:[.!?]+(?=\s|$)|$)|[^.!?]+[.!?]*/g)||[spoken];
@@ -374,7 +380,7 @@ async function askAI(question){
    setState("READY",error?.name==="AbortError"?"The AI took too long. Please try again.":"I couldn't reach the UniWatch AI. Check your connection and try again.");
  }finally{clearTimeout(timer)}
 }
-$("ask").onclick=()=>{const heard=$("heardQuestion");heard.hidden=true;heard.textContent="";askAI($("question").value)};
+$("ask").onclick=()=>askAI($("question").value);
 $("question").onkeydown=e=>{if(e.key==="Enter")$("ask").click()};
 // Continuous English-only capture: allow natural pauses without dropping earlier phrases.
 const MIC_PAUSE_MS=3000,MIC_INITIAL_MS=12000,MIC_MAX_MS=45000;
@@ -386,19 +392,42 @@ function stopMicSession(session){
  try{r?.abort()}catch{}
  return true;
 }
+function speechTokens(value){return String(value||"").trim().split(/\s+/).filter(Boolean);}
+function speechKey(word){return word.toLowerCase().replace(/[^\p{L}\p{N}]/gu,"");}
+function mergeSpeechParts(previous,next){
+ const a=speechTokens(previous),b=speechTokens(next),ak=a.map(speechKey),bk=b.map(speechKey);
+ if(!a.length)return b.join(" ");if(!b.length)return a.join(" ");
+ // A restarted recognizer may replay the beginning or the end of an earlier phrase.
+ if(b.length<=a.length&&bk.every((x,i)=>x&&x===ak[i]))return a.join(" ");
+ let overlap=Math.min(a.length,b.length);
+ while(overlap>0&&!bk.slice(0,overlap).every((x,i)=>x&&x===ak[a.length-overlap+i]))overlap--;
+ // Keep a genuine repeated single word unless it is the entire duplicate segment.
+ if(overlap===1&&b.length>1&&a.length>1)overlap=0;
+ return a.concat(b.slice(overlap)).join(" ");
+}
+function collapseSpeechRepeats(value){
+ const a=speechTokens(value);
+ // Repeated multi-word recognition chunks can also occur inside a single result.
+ for(let i=0;i<a.length;i++){
+  for(let n=Math.floor((a.length-i)/2);n>=2;n--){
+   if(a.slice(i,i+n).every((w,k)=>speechKey(w)&&speechKey(w)===speechKey(a[i+n+k]))){
+    a.splice(i+n,n);i--;break;
+   }
+  }
+ }
+ return a.join(" ");
+}
 function captureVoice(){
  if(!Recognition||!HOSTED||state!=="READY")return;
- const heard=$("heardQuestion");heard.hidden=true;heard.textContent="";
  const session={base:"",current:"",recognition:null,quietTimer:0,limitTimer:0,initialTimer:0,restartTimer:0,deadline:0};
  micRecognition=session;
  const alive=()=>micRecognition===session&&!armed&&state==="LISTENING";
- const transcript=()=>[session.base,session.current].filter(Boolean).join(" ").replace(/\s+/g," ").trim();
- const show=()=>{const t=transcript();if(t){heard.textContent="Heard: "+t;heard.hidden=false;}};
+ const transcript=()=>collapseSpeechRepeats(mergeSpeechParts(session.base,session.current));
  function finish(){
   const q=transcript();if(!stopMicSession(session))return;
   if(armed)return;
   setState("READY",q?"Ready for your question.":"I didn't hear a question. Please try again or type it.");
-  if(q){heard.textContent="Heard: "+q;heard.hidden=false;$("question").value=q;askAI(q);}
+  if(q){$("question").value=q;askAI(q);}
  }
  session.finish=finish;
  function quiet(){
@@ -420,8 +449,8 @@ function captureVoice(){
   r.onresult=e=>{
    if(!alive()||session.recognition!==r)return;
    const parts=[];for(let i=0;i<e.results.length;i++){const v=e.results[i]?.[0]?.transcript?.trim();if(v)parts.push(v);}
-   const updated=parts.join(" ");
-   if(updated!==session.current){session.current=updated;show();clearTimeout(session.initialTimer);quiet();}
+   const updated=collapseSpeechRepeats(parts.reduce(mergeSpeechParts,""));
+   if(updated!==session.current){session.current=updated;clearTimeout(session.initialTimer);quiet();}
   };
   r.onerror=e=>{
    if(!alive()||session.recognition!==r)return;
@@ -433,7 +462,7 @@ function captureVoice(){
   r.onend=()=>{
    if(!alive()||session.recognition!==r)return;
    session.recognition=null;
-   if(session.current){session.base=transcript();session.current="";show();if(!session.deadline)quiet();}
+   if(session.current){session.base=transcript();session.current="";if(!session.deadline)quiet();}
    if(session.deadline&&Date.now()>=session.deadline){finish();return;}
    session.restartTimer=setTimeout(start,180);
   };
@@ -706,4 +735,5 @@ function frame(now){
 }
 drawScene(0);drawInside();drawBreadboard();drawBench();checkAI();requestAnimationFrame(frame);
 </script></body></html>
+
 
