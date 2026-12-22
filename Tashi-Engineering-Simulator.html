@@ -8,6 +8,8 @@
 @media(max-width:900px){main{padding:0 15px 25px}.demo-grid,.wires-grid,.parts{grid-template-columns:1fr}.hero{padding:22px 0 17px}.inside-footer{grid-template-columns:repeat(2,1fr)}.side{padding:16px}.nav button{font-size:13px;padding:10px 12px}.stage-label{font-size:10px;top:7px;left:7px}.panel-title{padding:13px 15px}.panel-title h2{font-size:16px}.panel-title p{font-size:12px}.footer{flex-direction:column}}@media(max-width:500px){.topbar{padding:15px 0}.badge{font-size:10px}.brand{font-size:16px}.hero p{font-size:13px}.inside-footer{grid-template-columns:1fr}.panel-title{align-items:flex-start;flex-direction:column}.nav{gap:2px}.nav button{padding:9px 10px}.component{padding:8px}.table td,.table th{padding:8px 5px;font-size:12px}.wires-grid .pad{padding:12px}.footer{font-size:11px}}
 
 [hidden]{display:none!important}.zoom-toolbar{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:9px 18px;background:#f9fafb;border-bottom:1px solid var(--line)}.zoom-help{font-size:12px;color:var(--muted)}.zoom-buttons{display:flex;align-items:center;gap:6px}.zoom-btn{border:1px solid #d3dbe0;border-radius:7px;background:white;color:#34434d;font-size:17px;line-height:1;min-width:33px;height:31px;display:grid;place-items:center;font-weight:650}.zoom-btn:hover{background:#e8edf0}.zoom-btn:disabled{opacity:.45}.zoom-buttons output{min-width:50px;text-align:center;color:#475765;font-weight:650;font-size:13px;font-variant-numeric:tabular-nums}.reset-zoom{font-size:12px;padding:0 11px}.zoom-viewport{width:100%;aspect-ratio:var(--aspect);overflow:auto;position:relative;overscroll-behavior:contain;scrollbar-color:#9baeb8 #e4e9eb;touch-action:none}.zoom-viewport canvas{width:100%;height:auto;max-width:none;display:block;touch-action:none}.zoom-viewport.zoomed{cursor:grab}.zoom-viewport.panning{cursor:grabbing}.focus-component{cursor:pointer;transition:border .15s,background .15s}.focus-component:hover,.focus-component:focus-visible{border-color:#d5a14b;background:#fff9ed}.focus-component:focus-visible{outline:2px solid #b87b20}.mic-btn{font-size:12px;padding:8px 10px}.state.thinking{background:#e6eef9;color:#315d8b}.ai-ok{color:#167d69;font-weight:650}.ai-error{color:#a66e16;font-weight:650}@media(max-width:500px){.zoom-toolbar{padding:7px 10px}.zoom-help{font-size:10px}.zoom-btn{min-width:28px;height:29px}.zoom-buttons output{min-width:40px;font-size:11px}}
+
+.speech-options{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:7px 0;color:var(--muted);font-size:12px}.speech-options select{font:inherit;color:var(--ink);background:var(--paper);padding:5px 8px;border:1px solid var(--line);border-radius:6px;max-width:132px}.speech-options select:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 </style>
 </head>
 <body><main>
@@ -32,6 +34,8 @@
  <div class="division"></div><h3 style="font-size:16px">Tashi's response</h3>
  <div class="dialogue" aria-live="polite"><strong id="talkLabel">Standby</strong><div id="speechText">Waiting for a visitor to approach.</div><div class="talking" id="wave"><i></i><i></i><i></i><i></i><i></i></div></div>
  <label class="voice"><input type="checkbox" id="audio" checked> Play spoken voice (browser TTS)</label>
+ <div class="speech-options"><label for="speechLanguage">Microphone language</label><select id="speechLanguage" aria-label="Microphone language"><option value="en-US">English</option><option value="uz-UZ">Oʻzbekcha</option><option value="ru-RU">Русский</option></select></div>
+ <p class="small" id="heardQuestion" style="overflow-wrap:anywhere;margin:3px 0 7px" hidden></p>
  <div class="question"><input id="question" type="text" placeholder="Ask Tashi anything…" aria-label="Ask Tashi" maxlength="1500"><button id="mic" class="btn mic-btn" title="Speak your question" aria-label="Speak your question" disabled>Mic</button><button id="ask" class="btn main" disabled>Ask</button></div>
  <p class="small" style="margin:9px 0 0"><span id="aiStatus">Live AI · checking connection</span></p>
  <div class="callout warn" id="hostingNote" hidden>Live AI needs this page to run on the original UniWatch GitHub Pages domain. Upload this HTML file to the same repository and open it through GitHub Pages. The hardware simulation itself works locally.</div>
@@ -84,12 +88,86 @@ const API="https://uniwatch-ai.abdurasulovabduhalim0909.workers.dev/";
 const ALLOWED_ORIGIN="https://abdurasulovabduhalim0909-dotcom.github.io";
 const HOSTED=location.origin===ALLOWED_ORIGIN;
 let pendingRequest=null,micRecognition=null;
+// One visitor's conversation stays in page memory. Never save it to shared storage.
+const MEMORY_LIMIT=8, MEMORY_IDLE=15*60*1000;
+let conversation=[],lastConversationActivity=0,serverMemory=null;
+const resetWords=/^(?:start (?:over|again)|new conversation|reset (?:chat|conversation)|clear (?:chat|conversation)|forget (?:our |the )?(?:chat|conversation)|yangi suhbat|suhbatni tozala|начать заново|новый разговор)[.!? ]*$/i;
+function clearConversation(){conversation=[];lastConversationActivity=0;const heard=$("heardQuestion");if(heard){heard.hidden=true;heard.textContent=""}}
+function conversationSnapshot(){
+ if(lastConversationActivity&&Date.now()-lastConversationActivity>MEMORY_IDLE)clearConversation();
+ return conversation.slice(-MEMORY_LIMIT).map(turn=>({...turn}));
+}
+function rememberTurn(question,answer,data,resolved){
+ if(resetWords.test(question)||data.context?.reset){clearConversation();return}
+ conversation.push({
+   question:question.slice(0,650),
+   answer:answer.slice(0,650),
+   resolvedQuestion:String(data.context?.resolvedQuestion||resolved||question).slice(0,650),
+   scope:typeof data.context?.scope==="string"?data.context.scope:""
+ });
+ if(conversation.length>MEMORY_LIMIT)conversation=conversation.slice(-MEMORY_LIMIT);
+ lastConversationActivity=Date.now();
+}
+function cleanTranscript(q){
+ return String(q||"").trim().replace(/[‘’ʻʼ]/g,"'")
+  .replace(/\b(?:i[ .-]+e[ .-]+l[ .-]+t[ .-]+s|i[ .-]+l[ .-]+t[ .-]+s|ilts|ielts|ayelts)\b/gi,"IELTS")
+  .replace(/\b(?:s[ .-]+a[ .-]+t)\b/gi,"SAT")
+  .replace(/\b(?:nechchi|nechci|nechch(i|a)|nechi)\b/gi,"necha")
+  .replace(/\b(?:five point five|five and a half)\b/gi,"5.5");
+}
+// Compatibility for the existing stateless v6 Worker. v7 receives the actual question + structured history.
+function legacyQuestion(original,history){
+ const q=cleanTranscript(original),prior=history.at(-1),last=prior?.resolvedQuestion||prior?.question||"";
+ const exam=q.match(/\b(?:IELTS|SAT|TOEFL|CEFR|IB)\b/i)?.[0]?.toUpperCase();
+ const oldExam=last.match(/\b(?:IELTS|SAT|TOEFL|CEFR|IB)\b/i)?.[0]?.toUpperCase();
+ const definition=/^(?:what is|define|what does)\s+(?:the |an? )?(?:IELTS|SAT|TOEFL|CEFR|IB)(?:\s+(?:mean|stand for|test))?[?.! ]*$|^(?:IELTS|SAT|TOEFL|CEFR|IB)\s+nima(?: degani)?[?.! ]*$/i;
+ const shift=/^(?:(?:no|sorry|actually)[, ]*)?(?:i mean|i meant|what about|how about|and)\s+(.+?)[?.! ]*$/i.exec(q);
+ const external=/\b(?:visa|immigration|abroad|canada|australia|harvard|oxford|maximum|highest|convert|conversion|test format|test duration)\b/i.test(q);
+ const threshold=/\b(?:score|band|need|needed|required|requirement|minimum|necha|nechta|kerak|kerakmi|ball|enough|sufficient|yetarli|accept|exempt|admission)\b/i.test(q);
+ if(exam&&shift&&definition.test(last)&&!threshold)return "What is "+exam+"?";
+ if(exam&&!definition.test(q)&&!external&&(threshold||shift||/^(?:IELTS|SAT|TOEFL|CEFR|IB)[?.! ]*$/i.test(q))){
+   const number=q.match(/\b\d+(?:[.,]\d+)?\b/)?.[0];
+   return number?"Is "+exam+" "+number.replace(",",".")+" score sufficient for entrance exam exemption at TashTech University?":
+     "What "+exam+" score is needed for entrance exam exemption at TashTech University?";
+ }
+ if(oldExam&&!exam&&!definition.test(last)&&!external){
+   const score=q.match(/\b\d+(?:[.,]\d+)?\b/)?.[0];
+   const short=q.length<55&&(/^(?:is |would |what about |how about |and |if |can i |do i |how much|necha)/i.test(q)||/^\d/.test(q));
+   if(short&&score&&!/\b(?:tuition|weather|year|students|money|cost|price)\b/i.test(q))
+     return "Is "+oldExam+" "+score.replace(",",".")+" score sufficient for entrance exam exemption at TashTech University?";
+   if(/^(?:is (?:it|that) (?:mandatory|required|needed)|do i need it|what score do i need|how much|necha ball kerak)[?.! ]*$/i.test(q))
+     return "What "+oldExam+" score is needed for entrance exam exemption at TashTech University?";
+ }
+ if(shift&&/^(?:the |our |acting )?(?:dean|rector|vice[ -]rector|dekan|rektor)[?.! ]*$/i.test(shift[1]))
+   return "Who is "+shift[1]+" at TashTech University?";
+ // Avoid leaking an earlier role into an explicit new topic.
+ const dependent=!!prior&&(
+   /^(?:why|tell me more|explain more|continue|how so|really|when|where|how much|what else|are you sure)[?.! ]*$/i.test(q)||
+   /\b(?:it|that|he|him|his|she|her|they|them|previous|earlier)\b/i.test(q)||
+   !!shift);
+ if(dependent&&!exam&&!external){
+   return ("Previous question: "+prior.question.slice(0,250)+
+     ". Previous answer: "+prior.answer.slice(0,350)+
+     ". Answer only the latest follow-up question: "+q).slice(0,1450);
+ }
+ return q;
+}
+function adaptLegacyAnswer(resolved,answer){
+ // Only compare a supplied IELTS score against a cutoff actually returned by the live Worker.
+ // No second campus fact database in the browser.
+ const asked=resolved.match(/\bIELTS\s+(\d+(?:\.\d+)?)(?:\s+score)?\s+sufficient\b/i);
+ const cutoff=answer.match(/\bIELTS Academic\s+(\d+(?:\.\d+)?)\s+or higher\b/i);
+ if(!asked||!cutoff||!/exemption/i.test(answer)||!/2026\/2027/.test(answer))return answer;
+ const n=Number(asked[1]),minimum=Number(cutoff[1]);
+ return "IELTS Academic "+n+" "+(n>=minimum?"met":"was below")+" TashTech's published 2026/2027 minimum of "+minimum+" for English entrance exam exemption. "+(n>=minimum?"This did not guarantee admission.":"Applicants could still take the applicable English entrance exam.");
+}
+
 const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
 function setAIStatus(message,ok=false){$("aiStatus").textContent=message;$("aiStatus").className=ok?"ai-ok":"ai-error"}
 $("hostingNote").hidden=HOSTED;
 async function checkAI(){
  if(!HOSTED){setAIStatus("AI · GitHub Pages hosting required");return}
- try{const response=await fetch(API,{method:"GET",cache:"no-store"});if(!response.ok)throw new Error("offline");const data=await response.json();if(!data.ai)throw new Error("AI binding unavailable");setAIStatus("Live AI · connected to UniWatch",true)}
+ try{const response=await fetch(API,{method:"GET",cache:"no-store"});if(!response.ok)throw new Error("offline");const data=await response.json();if(!data.ai)throw new Error("AI binding unavailable");serverMemory=data.conversationMemory===true;setAIStatus("Live AI · connected to UniWatch",true)}
  catch{setAIStatus("Live AI · connection unavailable")}
 }
 const GREETING="Hey there! I’m Tashi, your TashTech University assistant. Great to see you! How can I help you today?";
@@ -163,39 +241,46 @@ function speak(message){
  next();
 }
 function cancelPending(){if(pendingRequest){pendingRequest.abort();pendingRequest=null}if(micRecognition){let r=micRecognition;micRecognition=null;try{r.abort()}catch{}}}
-function sensorSample(){if(distance>100){if(!armed||state!=="STANDBY"){cancelPending();stopVoice();armed=true;nearSamples=0;setState("STANDBY","Waiting for a visitor to approach.")}return}if(distance<=80&&armed){nearSamples++;if(nearSamples>=3){armed=false;nearSamples=0;speak(GREETING)}}else if(armed)nearSamples=0}
+function sensorSample(){if(distance>100){if(!armed||state!=="STANDBY"){cancelPending();stopVoice();clearConversation();armed=true;nearSamples=0;setState("STANDBY","Waiting for a visitor to approach.")}return}if(distance<=80&&armed){nearSamples++;if(nearSamples>=3){armed=false;nearSamples=0;speak(GREETING)}}else if(armed)nearSamples=0}
 function setDistance(d){distance=clamp(d,35,220);$("distance").value=String(Math.round(distance));$("distanceValue").innerHTML=Math.round(distance)+' <small>cm</small>'}
 $("distance").oninput=e=>{animating=false;setDistance(+e.target.value)};
 $("approach").onclick=()=>{target=45;animating=true};
 $("leave").onclick=()=>{target=180;animating=true};
 $("audio").onchange=()=>{if(!$("audio").checked)stopVoice()};
 async function askAI(question){
- const q=String(question||"").trim();
+ const q=cleanTranscript(question);
  if(state!=="READY"||!q)return;
  if(q.length>1500){setState("READY","Please ask a shorter question.");return}
  if(!HOSTED){setState("READY","Open the simulator from the UniWatch GitHub Pages domain to connect to live AI.");return}
+ if(resetWords.test(q)){clearConversation();speak("Of course! I've cleared our previous conversation. What would you like to talk about now?");return}
+ const history=conversationSnapshot();
+ const submitted=serverMemory!==true?legacyQuestion(q,history):q;
  const controller=new AbortController();pendingRequest=controller;
  setState("THINKING","Thinking…");
  $("question").value="";
  const timer=setTimeout(()=>controller.abort(),60000);
  try{
-   const response=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:q}),signal:controller.signal});
+   const response=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:submitted,history}),signal:controller.signal});
    const data=await response.json();
    if(!response.ok||typeof data.answer!=="string"||!data.answer.trim())throw new Error("AI request failed");
    if(pendingRequest!==controller||armed)return;
-   pendingRequest=null;setAIStatus("Live AI · connected to UniWatch",true);speak(data.answer.trim());
+   pendingRequest=null;
+   if(data.context?.version)serverMemory=true;
+   const answer=serverMemory!==true?adaptLegacyAnswer(submitted,data.answer.trim()):data.answer.trim();
+   rememberTurn(q,answer,data,submitted);
+   setAIStatus("Live AI · connected to UniWatch",true);speak(answer);
  }catch(error){
    if(pendingRequest!==controller||armed)return;
    pendingRequest=null;$("question").value=q;setAIStatus("Live AI · request failed");
    setState("READY",error?.name==="AbortError"?"The AI took too long. Please try again.":"I couldn't reach the UniWatch AI. Check your connection and try again.");
  }finally{clearTimeout(timer)}
 }
-$("ask").onclick=()=>askAI($("question").value);
+$("ask").onclick=()=>{const heard=$("heardQuestion");heard.hidden=true;heard.textContent="";askAI($("question").value)};
 $("question").onkeydown=e=>{if(e.key==="Enter")$("ask").click()};
 $("mic").onclick=()=>{
  if(!Recognition||!HOSTED||state!=="READY")return;
- const recognition=new Recognition();micRecognition=recognition;recognition.lang="en-US";recognition.interimResults=false;recognition.maxAlternatives=1;
- recognition.onresult=e=>{if(micRecognition!==recognition||armed)return;micRecognition=null;const q=e.results?.[0]?.[0]?.transcript?.trim()||"";setState("READY");if(q){$("question").value=q;askAI(q)}};
+ const recognition=new Recognition();micRecognition=recognition;recognition.lang=$("speechLanguage").value;recognition.interimResults=false;recognition.maxAlternatives=3;
+ recognition.onresult=e=>{if(micRecognition!==recognition||armed)return;micRecognition=null;const q=e.results?.[0]?.[0]?.transcript?.trim()||"";setState("READY");if(q){const heard=$("heardQuestion");heard.textContent="Heard: "+q;heard.hidden=false;$("question").value=q;askAI(q)}};
  recognition.onerror=()=>{if(micRecognition===recognition){micRecognition=null;setState("READY","Microphone unavailable. Please type your question.")}};
  recognition.onend=()=>{if(micRecognition===recognition){micRecognition=null;setState("READY","Ready for your question.")}};
  try{setState("LISTENING","Listening…");recognition.start()}catch{micRecognition=null;setState("READY","Microphone unavailable. Please type your question.")}
