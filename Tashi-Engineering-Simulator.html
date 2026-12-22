@@ -92,15 +92,75 @@ async function checkAI(){
  try{const response=await fetch(API,{method:"GET",cache:"no-store"});if(!response.ok)throw new Error("offline");const data=await response.json();if(!data.ai)throw new Error("AI binding unavailable");setAIStatus("Live AI · connected to UniWatch",true)}
  catch{setAIStatus("Live AI · connection unavailable")}
 }
-const GREETING="Hello! Welcome to TASHTECH University. I'm Tashi, your virtual campus assistant. How can I help you?";
+const GREETING="Hey there! I’m Tashi, your TashTech University assistant. Great to see you! How can I help you today?";
 function setState(s,text){state=s;$("stateBadge").textContent=s;$("stateBadge").classList.toggle("active",s!=="STANDBY");$("talkLabel").textContent=s==="STANDBY"?"Standby":s==="SPEAKING"?"Speaking":s==="THINKING"?"Thinking":s==="LISTENING"?"Listening":"Ready";$("wave").classList.toggle("go",s==="SPEAKING"||s==="LISTENING");$("stateBadge").classList.toggle("thinking",s==="THINKING");$("ask").disabled=s!=="READY";$("mic").disabled=s!=="READY"||!Recognition||!HOSTED;if(text!==undefined)$("speechText").textContent=text}
-function stopVoice(){token++;try{if("speechSynthesis" in window)window.speechSynthesis.cancel()}catch(e){}}
-function speak(message){
- stopVoice();const id=token;setState("SPEAKING",message);
- const seconds=Math.max(2.2,Math.min(13,message.split(/\s+/).length / 2.5));speakingUntil=performance.now()+seconds*1000;
- if($("audio").checked&&"speechSynthesis" in window&&"SpeechSynthesisUtterance" in window){
-   try{const u=new SpeechSynthesisUtterance(message);u.lang="en-US";u.rate=1.04;u.onstart=()=>{if(id===token&&state==="SPEAKING")speakingUntil=performance.now()+30000};u.onend=()=>{if(id===token&&state==="SPEAKING"){speakingUntil=0;setState("READY")}};u.onerror=()=>{};window.speechSynthesis.speak(u)}catch(e){}
+let activeUtterance=null;
+function spokenText(value){return String(value||"").replace(/\b(?:tash[\s-]*tech|tosh[\s-]*tech)\b/gi,"TashTech")}
+function preferredVoice(synth){
+ const voices=synth.getVoices().filter(v=>/^en(?:-|_)/i.test(v.lang));
+ function score(v){
+  const name=v.name.toLowerCase();
+  let n=0;
+  if(/natural|neural|premium|enhanced/.test(name))n+=100;
+  if(/aria|jenny|ava|samantha|emma|sonia|michelle/.test(name))n+=30;
+  if(/google us english/.test(name))n+=80;
+  if(/^en[-_]us$/i.test(v.lang))n+=12;
+  if(v.default)n+=2;
+  return n;
  }
+ return voices.sort((a,b)=>score(b)-score(a))[0];
+}
+// Prime the browser voice list; some browsers populate it asynchronously.
+if('speechSynthesis' in window)window.speechSynthesis.getVoices();
+
+function stopVoice(){token++;activeUtterance=null;try{if("speechSynthesis" in window)window.speechSynthesis.cancel()}catch(e){}}
+function speak(message){
+ stopVoice();message=spokenText(message);const id=token;setState("SPEAKING",message);
+ const seconds=Math.max(2.2,Math.min(45,message.split(/\s+/).length/2.5));speakingUntil=performance.now()+seconds*1000;
+ if(!$("audio").checked||!("speechSynthesis" in window)||!("SpeechSynthesisUtterance" in window))return;
+ const synth=window.speechSynthesis;
+ const spoken=spokenText(message).replace(/https?:\/\/[^\s]+/gi,'').replace(/[*_#`]/g,'').replace(/\s+/g,' ').trim();
+ if(!spoken)return;
+ // Keep short sentences together so the voice can use its own intonation.
+ const sentences=spoken.match(/[^.!?]+(?:[.!?]+(?=\s|$)|$)|[^.!?]+[.!?]*/g)||[spoken];
+ const parts=[];let buffer='';
+ for(const sentence of sentences){
+  for(const piece of (sentence.trim().match(/.{1,180}(?:\s|$)|\S+/g)||[])){
+   const chunk=piece.trim();if(!chunk)continue;
+   if(buffer && (buffer+' '+chunk).length>220){parts.push(buffer);buffer='';}
+   buffer=(buffer?buffer+' ':'')+chunk;
+  }
+ }
+ // Preserve the original text if segmentation would drop any punctuation or words.
+ if(buffer)parts.push(buffer);
+ if(!parts.length || parts.join(' ').replace(/\s/g,'')!==spoken.replace(/\s/g,'')){
+  parts.length=0;let chunk='';
+  for(const word of spoken.split(' ')){
+   if(chunk && (chunk+' '+word).length>210){parts.push(chunk);chunk='';}
+   chunk+=(chunk?' ':'')+word;
+  }
+  if(chunk)parts.push(chunk);
+ }
+
+ if(!spoken)return;
+ let i=0;
+ function next(){
+  if(id!==token||state!=="SPEAKING")return;
+  if(i>=parts.length){activeUtterance=null;speakingUntil=0;setState("READY");return}
+  const part=parts[i++],u=new SpeechSynthesisUtterance(part);activeUtterance=u;
+  const voice=preferredVoice(synth);u.lang=voice?voice.lang:'en-US';if(voice)u.voice=voice;
+  const cheerful=/^(hey|hello|hi|wow|great|awesome|welcome|absolutely|sure|thanks|good morning)\b/i.test(part)||/!/.test(part);
+  const gentle=/\b(sorry|unfortunately|technical trouble)\b/i.test(part);
+  u.pitch=gentle?1.0:cheerful?1.08:1.01;
+  u.rate=gentle?.94:cheerful?1.04:.98;
+  u.volume=1;
+
+  u.onstart=()=>{if(id===token&&state==="SPEAKING")speakingUntil=performance.now()+45000};
+  u.onend=()=>{if(id===token&&state==="SPEAKING")setTimeout(next,cheerful?100:160)};
+  u.onerror=()=>{if(id===token&&state==="SPEAKING"){activeUtterance=null;speakingUntil=0;setState("READY")}};
+  try{synth.speak(u)}catch{activeUtterance=null;speakingUntil=0;setState("READY")}
+ }
+ next();
 }
 function cancelPending(){if(pendingRequest){pendingRequest.abort();pendingRequest=null}if(micRecognition){let r=micRecognition;micRecognition=null;try{r.abort()}catch{}}}
 function sensorSample(){if(distance>100){if(!armed||state!=="STANDBY"){cancelPending();stopVoice();armed=true;nearSamples=0;setState("STANDBY","Waiting for a visitor to approach.")}return}if(distance<=80&&armed){nearSamples++;if(nearSamples>=3){armed=false;nearSamples=0;speak(GREETING)}}else if(armed)nearSamples=0}
